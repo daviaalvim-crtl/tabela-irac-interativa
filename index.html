@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tabela IRAC Interativa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Plano: a página 1 da tabela IRAC em quatro colunas, com as mesmas cores de sítio de ação;
+   cada grupo, subgrupo e ingrediente é um botão que abre uma ficha com explicação e animação do alvo. */
+:root{
+  --bg:#eef1ee; --surface:#ffffff; --surface-2:#f5f7f5; --ink:#1a2320; --muted:#5a6661; --line:#cfd8d3;
+  --brand:#3f9a46;
+  --c-nervo:#7f9fd6; --t-nervo:#dde6f6;
+  --c-cresc:#bcd58d; --t-cresc:#edf4de;
+  --c-resp:#de9898; --t-resp:#f8e2e2;
+  --c-intest:#f5c08c; --t-intest:#fde9d6;
+  --c-desc:#a9a9a9; --t-desc:#e9e9e9;
+  --c-prot:#0e8a7e; --t-prot:#0e8a7e;
+  --nervo:#2a66ad; --cresc:#2f8a46; --resp:#c2413a; --intest:#d27a1c; --outro:#6f7782; --musc:#5a4fb3; --h:#d0425c; --p:#2a66ad;
+  --mem:#e9d9bd; --memhead:#d6bb8c; --prot:#7f93ad; --gate:#3c4b5f; --cell:#e7eef7; --cell2:#eaf3ea; --cellstroke:#9fb1c6;
+  --na:#e5862d; --cl:#2e9c62; --ach:#7a55cf; --ca:#d6a20a; --hion:#cf4f86; --ins:#d13b2f; --glow:#ffcf3d; --enz:#4d8fd1;
+  --hurt:#f2b8a8; --fiber:#e7a6a6; --fiberline:#c36e6e; --soft:#4a5666;
+  --display:"Archivo Narrow","Arial Narrow",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101513; --surface:#18201d; --surface-2:#1f2925; --ink:#e5ece8; --muted:#9cab a4; --line:#2e3a35;
+    --muted:#9cab a4;
+    --c-nervo:#5f86c9; --t-nervo:#1d2a3f; --c-cresc:#7fa24d; --t-cresc:#232f1a; --c-resp:#c46d6d; --t-resp:#3a2222;
+    --c-intest:#d89552; --t-intest:#3a2b1b; --c-desc:#7d7d7d; --t-desc:#2a2a2a; --c-prot:#14a596; --t-prot:#0f5f57;
+    --nervo:#6ea6ea; --cresc:#66c27c; --resp:#ef7a72; --intest:#f0a453; --outro:#a3abb5; --musc:#9d93f0; --h:#f07a90; --p:#6ea6ea;
+    --mem:#5b4d36; --memhead:#7c6745; --prot:#8ea2bd; --gate:#c9d4e2; --cell:#223042; --cell2:#21332a; --cellstroke:#4f6278;
+    --na:#f3a253; --cl:#4fc185; --ach:#a58af0; --ca:#f0c43a; --hion:#ec7cab; --ins:#ff6a5c; --glow:#ffd75e; --enz:#78b1ec;
+    --hurt:#7a3f37; --fiber:#7d4646; --fiberline:#c98a8a; --soft:#b9c4d1;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101513; --surface:#18201d; --surface-2:#1f2925; --ink:#e5ece8; --line:#2e3a35; --muted:#9caba4;
+  --c-nervo:#5f86c9; --t-nervo:#1d2a3f; --c-cresc:#7fa24d; --t-cresc:#232f1a; --c-resp:#c46d6d; --t-resp:#3a2222;
+  --c-intest:#d89552; --t-intest:#3a2b1b; --c-desc:#7d7d7d; --t-desc:#2a2a2a; --c-prot:#14a596; --t-prot:#0f5f57;
+  --nervo:#6ea6ea; --cresc:#66c27c; --resp:#ef7a72; --intest:#f0a453; --outro:#a3abb5; --musc:#9d93f0; --h:#f07a90; --p:#6ea6ea;
+  --mem:#5b4d36; --memhead:#7c6745; --prot:#8ea2bd; --gate:#c9d4e2; --cell:#223042; --cell2:#21332a; --cellstroke:#4f6278;
+  --na:#f3a253; --cl:#4fc185; --ach:#a58af0; --ca:#f0c43a; --hion:#ec7cab; --ins:#ff6a5c; --glow:#ffd75e; --enz:#78b1ec;
+  --hurt:#7a3f37; --fiber:#7d4646; --fiberline:#c98a8a; --soft:#b9c4d1;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --muted:#9caba4; } }
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg); color:var(--ink); font-family:var(--body); font-size:15px; line-height:1.45}
+h1,h2,h3{font-family:var(--display); margin:0; line-height:1.1; text-wrap:balance}
+button{font:inherit; color:inherit}
+:focus-visible{outline:3px solid var(--glow); outline-offset:2px}
+.wrap{max-width:1680px; margin:0 auto; padding:22px 18px 50px}
+.top{display:grid; grid-template-columns:minmax(0,1fr) auto; gap:16px 24px; align-items:end; margin-bottom:16px}
+.title{background:var(--brand); color:#fff; border-radius:18px; padding:18px 22px; max-width:560px}
+.title h1{font-size:clamp(26px,3vw,38px); font-weight:700}
+.title p{margin:6px 0 0; font-size:15px; opacity:.95}
+.legend{display:flex; flex-wrap:wrap; gap:8px}
+.lg{cursor:pointer; display:flex; flex-direction:column; gap:4px; min-width:118px; padding:0; background:none; border:0; text-align:left}
+.lg span.bar{display:block; height:16px; border-radius:4px; background:var(--c)}
+.lg span.lb{font:600 14px/1.15 var(--display)}
+.lg[aria-pressed="true"] span.bar{outline:3px solid var(--ink); outline-offset:2px}
+.tools{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:6px 0 14px}
+.search{flex:1 1 320px; display:flex; align-items:center; gap:8px; background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:8px 12px}
+.search input{border:0; outline:0; background:transparent; color:var(--ink); font:inherit; width:100%}
+.hint{color:var(--muted); font-size:14px}
+.btn{cursor:pointer; border:1.5px solid var(--line); background:var(--surface); border-radius:10px; padding:8px 12px; font-weight:700}
+.cols{display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; align-items:start}
+table{width:100%; border-collapse:separate; border-spacing:0 0; font-size:12.5px; background:var(--surface); border-radius:10px; overflow:hidden; box-shadow:0 1px 0 var(--line)}
+thead th{background:var(--brand); color:#fff; font:600 12px/1.15 var(--display); padding:7px 6px; text-align:left; vertical-align:middle}
+thead th:nth-child(1){width:31%} thead th:nth-child(2){width:27%}
+tbody td, tbody th{padding:0; vertical-align:top; border-bottom:2px solid var(--bg)}
+tbody th{background:var(--c); text-align:left}
+tbody td{background:var(--t)}
+tbody tr.cat-prot td{color:#fff}
+.cell{display:block; width:100%; height:100%; min-height:100%; text-align:left; cursor:pointer; background:transparent; border:0; padding:6px 7px; line-height:1.25}
+.cell:hover{background:rgba(255,255,255,.35)}
+th .cell{font:700 12.5px/1.2 var(--display)}
+th .cell b{display:block; font-size:16px}
+.sub .code{display:block; font-weight:700}
+.ias{display:flex; flex-wrap:wrap; gap:2px 4px; padding:5px 6px}
+.ia{cursor:pointer; border:0; background:transparent; padding:1px 3px; border-radius:4px; font-size:12.5px; line-height:1.3; text-align:left}
+.ia:hover,.ia.hit{background:var(--glow); color:#1a1a1a}
+.ia.it{font-style:italic}
+.cat-prot .ia, .cat-prot .cell{color:#fff}
+tr.dim td, tr.dim th{opacity:.25}
+.info{margin-top:16px; background:var(--brand); color:#fff; border-radius:12px; padding:14px 16px; font-size:14px}
+.info strong{font-family:var(--display); font-size:17px; display:block; margin-bottom:4px}
+/* ficha */
+.backdrop{position:fixed; inset:0; background:rgba(8,14,12,.55); opacity:0; pointer-events:none; transition:opacity .25s; z-index:30}
+.backdrop.show{opacity:1; pointer-events:auto}
+.sheet{position:fixed; z-index:31; left:50%; top:50%; width:min(980px,calc(100% - 24px)); max-height:calc(100% - 24px); overflow:auto; background:var(--surface); border-radius:18px;
+  transform:translate(-50%,-46%) scale(.97); opacity:0; pointer-events:none; transition:transform .28s, opacity .28s; box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.sheet.open{transform:translate(-50%,-50%); opacity:1; pointer-events:auto}
+.sh-head{display:flex; gap:14px; align-items:flex-start; padding:18px 20px 12px; border-bottom:6px solid var(--c); position:sticky; top:0; background:var(--surface); z-index:2}
+.num{flex:none; min-width:64px; height:64px; padding:0 8px; border-radius:14px; background:var(--c); display:grid; place-items:center; font:700 30px var(--display); color:#1a2320}
+.sheet.prot .num{color:#fff}
+.sh-head h2{font-size:24px; font-weight:700}
+.sh-head .cat{color:var(--muted); font-size:14px; margin-top:4px}
+.sh-actions{margin-left:auto; display:flex; gap:6px; flex:none}
+.sh-body{display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:20px; padding:16px 20px 22px}
+.sh-body h3{font-size:17px; margin:12px 0 6px}
+.sh-body h3:first-child{margin-top:0}
+.sh-body p{margin:0 0 8px}
+.pill{display:inline-block; padding:3px 9px; border-radius:999px; background:var(--surface-2); border:1px solid var(--line); font-size:13px; margin:0 4px 4px 0}
+.pill.on{background:var(--glow); color:#1a1a1a; border-color:transparent; font-weight:700}
+.subs{display:grid; gap:6px}
+.subitem{border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:var(--surface-2)}
+.subitem.on{border:2px solid var(--ink)}
+.subitem b{font-family:var(--display); font-size:15px}
+.stage{background:var(--surface-2); border:1px solid var(--line); border-radius:14px; padding:6px}
+.stage svg{display:block; width:100%; height:auto}
+.toggle{display:flex; gap:6px; margin:8px 0}
+.toggle button{cursor:pointer; flex:1; border:2px solid var(--line); background:var(--surface); border-radius:10px; padding:7px; font-weight:700; font-size:14px}
+.toggle button[aria-pressed="true"]{border-color:var(--ins); background:color-mix(in srgb, var(--ins) 10%, var(--surface))}
+.toggle button.normal[aria-pressed="true"]{border-color:var(--cresc); background:color-mix(in srgb, var(--cresc) 12%, var(--surface))}
+.tip{border-left:4px solid var(--c); padding:8px 12px; background:var(--surface-2); border-radius:0 10px 10px 0; margin-top:10px}
+footer{margin-top:24px; color:var(--muted); font-size:13px}
+body.still *{animation:none!important; transition:none!important}
+@media (max-width:1300px){ .cols{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:760px){ .cols{grid-template-columns:1fr} .top{grid-template-columns:1fr} .sh-body{grid-template-columns:1fr} .sh-head{flex-wrap:wrap} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="title">
+      <h1>Classificação do Modo de Ação de Inseticidas</h1>
+      <p>A chave para o manejo da resistência. Clique em qualquer grupo, subgrupo ou ingrediente ativo para ver como ele age.</p>
+    </div>
+    <div>
+      <div style="font:700 14px var(--display); margin-bottom:6px">Grupos de acordo com o sítio de ação (clique para filtrar)</div>
+      <div class="legend" id="legend"></div>
+    </div>
+  </div>
+  <div class="tools">
+    <label class="search" for="q">
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Procure um ingrediente ativo (ex.: fipronil, imidacloprido, Bacillus)" autocomplete="off">
+    </label>
+    <button type="button" class="btn" id="motion" aria-pressed="false">Pausar animações</button>
+    <span class="hint" id="qmsg" aria-live="polite"></span>
+  </div>
+  <div class="cols" id="cols"></div>
+  <footer>Baseado na tabela “Classificação do Modo de Ação de Inseticidas” do IRAC-BR, versão 11.1 (julho de 2024), página 1. Nomes dos ingredientes ativos traduzidos para o nome comum em português; a busca também aceita o nome em inglês da tabela original. Explicações e animações são material de estudo, simplificadas.</footer>
+</div>
+
+<div class="backdrop" id="bd"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle"></div>
+
+<script>
+(function(){
+"use strict";
+let reduce=false;
+/* =================== ILUSTRAÇÕES =================== */
+const W=360, Hh=220;
+const open = (label)=>`<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${label}" font-family="Atkinson Hyperlegible, system-ui, sans-serif">`;
+const txt = (x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.fs||11}" fill="${o.fill||'var(--soft)'}" text-anchor="${o.a||'start'}" font-weight="${o.w||400}">${s}</text>`;
+function membrane(y,h){let s=`<rect x="0" y="${y}" width="${W}" height="${h}" fill="var(--mem)"/>`;for(let x=6;x<W;x+=12){s+=`<circle cx="${x}" cy="${y+4}" r="4" fill="var(--memhead)"/><circle cx="${x}" cy="${y+h-4}" r="4" fill="var(--memhead)"/>`;}return s;}
+function part(pts,kt,dur,begin,fill,label,op,r){r=r||7;const vals=pts.map(p=>p.join(" ")).join(";");
+  return `<g><circle r="${r}" fill="${fill}"/>${label?`<text y="2.6" text-anchor="middle" font-size="${r>6?6.5:5.5}" font-weight="700" fill="#fff">${label}</text>`:""}<animateTransform attributeName="transform" type="translate" values="${vals}" keyTimes="${kt}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>${op?`<animate attributeName="opacity" values="${op}" keyTimes="${kt}" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>`:""}</g>`;}
+const still=(x,y,fill,label,r)=>{r=r||7;return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="${fill}"/>${label?`<text y="2.6" text-anchor="middle" font-size="6.5" font-weight="700" fill="#fff">${label}</text>`:""}</g>`;};
+const hexa=(x,y,r,fill)=>{let p=[];for(let i=0;i<6;i++){const a=Math.PI/3*i;p.push((x+r*Math.cos(a)).toFixed(1)+","+(y+r*Math.sin(a)).toFixed(1));}return `<polygon points="${p.join(" ")}" fill="${fill}"/>`;};
+const tri=(x,y,s,fill)=>`<polygon points="${x},${y-s} ${x+s},${y+s*0.7} ${x-s},${y+s*0.7}" fill="${fill}"/>`;
+const blink=(x,y,dur,fill)=>`<path d="M${x} ${y-9} l-5 9 h5 l-3 9 l9 -12 h-5 l3 -6z" fill="${fill||'var(--glow)'}" stroke="var(--ink)" stroke-width=".6"><animate attributeName="opacity" values="0;1;0" dur="${dur}s" repeatCount="indefinite"/></path>`;
+
+function illNA(m){
+  let s=open("Canal de sódio no axônio")+txt(10,18,"Fora do axônio")+txt(10,146,"Dentro do axônio");
+  s+=membrane(84,36);
+  [[60,48],[100,36],[250,44],[300,56],[132,60],[330,34]].forEach(p=>s+=still(p[0],p[1],"var(--na)","Na⁺"));
+  s+=`<rect x="154" y="76" width="20" height="52" rx="8" fill="var(--prot)"/><rect x="186" y="76" width="20" height="52" rx="8" fill="var(--prot)"/>`;
+  let trace="";
+  if(m==="normal"){
+    s+=`<rect x="173" y="94" width="14" height="16" rx="3" fill="var(--gate)"><animate attributeName="opacity" values="1;1;0;0;1;1" keyTimes="0;0.28;0.32;0.62;0.66;1" dur="3s" repeatCount="indefinite"/></rect>`;
+    s+=part([[180,30],[180,30],[180,158],[180,158]],"0;0.32;0.6;1",3,0,"var(--na)","Na⁺","0;1;1;0");
+    s+=part([[180,30],[180,30],[180,158],[180,158]],"0;0.36;0.62;1",3,0,"var(--na)","Na⁺","0;1;1;0");
+    trace="M10 198 H165 l5 -24 l5 34 l5 -10 H350"; s+=txt(214,150,"abre e fecha: 1 impulso",{fs:11,w:700,fill:"var(--ink)"});
+  } else if(m==="piretroide"){
+    s+=tri(214,72,9,"var(--ins)")+txt(228,70,"piretroide",{fill:"var(--ins)",w:700});
+    for(let i=0;i<6;i++) s+=part([[180,30],[180,160]],"0;1",1.2,-i*0.2,"var(--na)","Na⁺","1;0.3");
+    trace="M10 198"; for(let x=10;x<340;x+=22) trace+=" h10 l4 -22 l4 30 l4 -8";
+    s+=txt(214,150,"canal preso aberto",{fs:11,w:700,fill:"var(--ins)"});
+  } else {
+    s+=hexa(180,102,11,"var(--ins)")+txt(212,70,"indoxacarbe",{fill:"var(--ins)",w:700});
+    s+=part([[180,30],[180,74],[180,30]],"0;0.5;1",1.4,0,"var(--na)","Na⁺");
+    s+=part([[170,40],[176,72],[170,40]],"0;0.5;1",1.4,-0.7,"var(--na)","Na⁺");
+    trace="M10 198 H350"; s+=txt(214,150,"canal bloqueado",{fs:11,w:700,fill:"var(--ins)"});
+  }
+  s+=txt(10,166,"Impulso nervoso",{fs:10.5});
+  s+=`<path id="tr${m}" d="${trace}" fill="none" stroke="var(--ink)" stroke-width="1.6"/>`;
+  if(m!=="oxadiazina") s+=`<circle r="3.5" fill="var(--ins)"><animateMotion dur="${m==='normal'?3:4}s" repeatCount="indefinite" path="${trace}"/></circle>`;
+  else s+=txt(300,192,"sem sinal",{fill:"var(--ins)",w:700});
+  return s+"</svg>";
+}
+
+function illACH(m){
+  let s=open("Sinapse com acetilcolina");
+  s+=`<path d="M40 0 H320 V48 Q320 78 290 78 H70 Q40 78 40 48 Z" fill="var(--cell)" stroke="var(--cellstroke)"/>`+txt(52,18,"Neurônio 1");
+  [[140,40],[190,32],[240,42]].forEach(v=>{s+=`<circle cx="${v[0]}" cy="${v[1]}" r="13" fill="none" stroke="var(--cellstroke)" stroke-width="1.5"/>`; if(m!=="vacht"){s+=`<circle cx="${v[0]-4}" cy="${v[1]-3}" r="3" fill="var(--ach)"/><circle cx="${v[0]+4}" cy="${v[1]+3}" r="3" fill="var(--ach)"/>`;}});
+  s+=`<rect x="20" y="150" width="320" height="70" fill="var(--cell2)" stroke="var(--cellstroke)"/>`+txt(30,212,"Neurônio 2");
+  s+=txt(332,118,"fenda",{a:"end",fs:10});
+  const glowOp = m==="normal"?"0;0.7;0": (m==="bloqueio"||m==="vacht")?"0;0;0":"0.45;0.9;0.45";
+  const glowDur = m==="normal"?2.4:0.45;
+  s+=`<rect x="158" y="132" width="52" height="44" rx="10" fill="var(--glow)" opacity="0"><animate attributeName="opacity" values="${glowOp}" dur="${glowDur}s" repeatCount="indefinite"/></rect>`;
+  s+=`<rect x="166" y="140" width="13" height="32" rx="4" fill="var(--prot)"/><rect x="189" y="140" width="13" height="32" rx="4" fill="var(--prot)"/>`;
+  const enzFill = m==="ache"?"var(--muted)":"var(--enz)";
+  s+=`<path d="M122 144 A15 15 0 1 1 122 156 L109 150 Z" fill="${enzFill}"/>`+txt(108,182,"AChE",{a:"middle",fs:10.5,w:700});
+  if(m==="normal"){
+    for(let i=0;i<3;i++) s+=part([[190,46],[184,130],[184,130]],"0;0.55;1",2.4,-i*0.8,"var(--ach)","ACh","1;1;0",6);
+    s+=part([[200,46],[126,146],[126,146]],"0;0.55;1",2.4,-1.2,"var(--ach)","ACh","1;1;0",6);
+    s+=txt(220,200,"sinal normal, depois limpo",{fs:11,w:700,fill:"var(--ink)"})+blink(320,186,2.4);
+  } else if(m==="ache"){
+    s+=`<rect x="117" y="145" width="9" height="9" fill="var(--ins)"/>`+txt(80,138,"enzima inibida",{fs:10,fill:"var(--ins)",w:700});
+    [[150,108],[172,120],[196,112],[214,124],[184,96],[230,104],[160,126]].forEach((p,i)=>s+=part([[p[0],p[1]],[p[0]+6,p[1]+4],[p[0],p[1]]],"0;0.5;1",0.8,-i*0.1,"var(--ach)","ACh",null,6));
+    s+=txt(220,200,"acetilcolina acumula",{fs:11,w:700,fill:"var(--ins)"})+blink(310,186,0.35)+blink(326,186,0.45);
+  } else if(m==="agonista"){
+    s+=`<g transform="translate(184 136)"><polygon points="0,-8 7,0 0,8 -7,0" fill="var(--ins)"/></g>`;
+    for(let i=0;i<2;i++) s+=part([[220+i*20,40],[184,128]],"0;1",1.4,-i*0.7,"var(--ins)","",null,6);
+    s+=txt(216,96,"inseticida",{fill:"var(--ins)",w:700,fs:10.5});
+    s+=txt(196,200,"receptor sempre ativado",{fs:11,w:700,fill:"var(--ins)"})+blink(320,186,0.4);
+  } else if(m==="bloqueio"){
+    s+=hexa(184,152,10,"var(--ins)")+txt(212,150,"cartape",{fill:"var(--ins)",w:700,fs:10.5});
+    s+=part([[190,46],[186,124],[190,46]],"0;0.5;1",1.6,0,"var(--ach)","ACh",null,6);
+    s+=part([[176,50],[178,124],[176,50]],"0;0.5;1",1.6,-0.8,"var(--ach)","ACh",null,6);
+    s+=txt(222,200,"sinal bloqueado",{fs:11,w:700,fill:"var(--ins)"});
+  } else {
+    s+=txt(190,96,"vesículas vazias",{a:"middle",fill:"var(--ins)",w:700,fs:11});
+    s+=txt(222,200,"nada é liberado",{fs:11,w:700,fill:"var(--ins)"});
+  }
+  return s+"</svg>";
+}
+
+function illCL(m){
+  let s=open("Canal de cloro no neurônio")+txt(10,18,"Fora do neurônio")+txt(10,146,"Dentro do neurônio");
+  s+=membrane(84,36);
+  [[60,48],[110,36],[250,44],[300,56],[330,34]].forEach(p=>s+=still(p[0],p[1],"var(--cl)","Cl⁻"));
+  s+=`<rect x="154" y="76" width="20" height="52" rx="8" fill="var(--prot)"/><rect x="186" y="76" width="20" height="52" rx="8" fill="var(--prot)"/>`;
+  let bar="", label="";
+  if(m==="normal"){
+    s+=part([[230,30],[196,70],[196,70],[230,30]],"0;0.3;0.6;1",3,0,"var(--ach)","GABA",null,8);
+    s+=`<rect x="173" y="94" width="14" height="16" rx="3" fill="var(--gate)"><animate attributeName="opacity" values="1;1;0;0;1" keyTimes="0;0.3;0.34;0.6;0.64" dur="3s" repeatCount="indefinite"/></rect>`;
+    s+=part([[180,30],[180,30],[180,158],[180,158]],"0;0.34;0.58;1",3,0,"var(--cl)","Cl⁻","0;1;1;0");
+    bar=`<rect x="120" y="186" height="12" rx="6" fill="var(--cresc)"><animate attributeName="width" values="40;80;40" dur="3s" repeatCount="indefinite"/></rect>`; label="neurônio calmo (freio funcionando)";
+  } else if(m==="bloqueio"){
+    s+=hexa(180,102,11,"var(--ins)")+txt(212,70,"fipronil",{fill:"var(--ins)",w:700});
+    s+=part([[180,30],[180,74],[180,30]],"0;0.5;1",1.4,0,"var(--cl)","Cl⁻");
+    bar=`<rect x="120" y="186" height="12" rx="6" fill="var(--h)"><animate attributeName="width" values="140;160;120;160" dur=".4s" repeatCount="indefinite"/></rect>`; label="sem freio: hiperexcitação";
+    s+=blink(310,160,0.3)+blink(330,160,0.4);
+  } else {
+    s+=tri(214,72,9,"var(--ins)")+txt(228,70,"abamectina",{fill:"var(--ins)",w:700});
+    for(let i=0;i<6;i++) s+=part([[180,30],[180,160]],"0;1",1.2,-i*0.2,"var(--cl)","Cl⁻","1;0.3");
+    bar=`<rect x="120" y="186" height="12" rx="6" fill="var(--p)" width="6"/>`; label="cloro demais: paralisia";
+  }
+  s+=txt(10,196,"Atividade",{fs:10.5})+`<rect x="120" y="186" width="160" height="12" rx="6" fill="var(--line)"/>`+bar+txt(120,214,label,{fs:11,w:700,fill:"var(--ink)"});
+  return s+"</svg>";
+}
+
+function illMUSC(m){
+  let s=open("Músculo e receptor de rianodina");
+  s+=`<rect x="30" y="16" width="300" height="52" rx="18" fill="var(--cell)" stroke="var(--cellstroke)"/>`+txt(46,36,"Retículo sarcoplasmático",{w:700,fill:"var(--ink)"})+txt(46,52,"estoque de cálcio",{fs:10.5});
+  [[110],[180],[250]].forEach(([x])=>{s+=`<rect x="${x-8}" y="62" width="16" height="12" rx="3" fill="var(--prot)"/>`; if(m==="diamida") s+=tri(x+14,62,6,"var(--ins)");});
+  [[230,40],[270,34],[300,46],[200,30]].forEach(p=>s+=still(p[0],p[1],"var(--ca)","Ca",6));
+  const scale = m==="normal"?`<animateTransform attributeName="transform" type="scale" values="1 1;0.86 1;1 1" dur="2s" repeatCount="indefinite"/>`:`<animateTransform attributeName="transform" type="scale" values="0.82 1;0.84 1;0.82 1" dur=".25s" repeatCount="indefinite"/>`;
+  let fib=`<rect x="-150" y="-26" width="300" height="52" rx="24" fill="var(--fiber)"/>`; for(let x=-130;x<=130;x+=20) fib+=`<line x1="${x}" y1="-22" x2="${x}" y2="22" stroke="var(--fiberline)" stroke-width="2"/>`;
+  s+=`<g transform="translate(180 140)"><g>${fib}${scale}</g></g>`+txt(180,186,"fibra muscular",{a:"middle",fs:10.5});
+  if(m==="normal"){
+    [110,180,250].forEach((x,i)=>s+=part([[x,66],[x,108],[x,66]],"0;0.5;1",2,-i*0.05,"var(--ca)","Ca","0;1;0",6));
+    s+=txt(180,208,"cálcio sai e volta: contrai e relaxa",{a:"middle",fs:11.5,w:700,fill:"var(--ink)"});
+  } else {
+    for(let i=0;i<9;i++){const x=[110,180,250][i%3]+((i%2)?6:-6); s+=part([[x,68],[x,116]],"0;1",1,-i*0.11,"var(--ca)","Ca","1;0.4",6);}
+    s+=txt(180,208,"cálcio vaza sem parar: músculo travado",{a:"middle",fs:11.5,w:700,fill:"var(--ins)"});
+  }
+  return s+"</svg>";
+}
+
+function illMITO(m){
+  let s=open("Cadeia respiratória na mitocôndria")+txt(10,16,"Espaço entre membranas (H⁺ acumula)",{fs:10.5})+txt(10,210,"Matriz da mitocôndria",{fs:10.5});
+  s+=membrane(96,26);
+  const C={c1:[30,"I"],c2:[86,"II"],c3:[140,"III"],c4:[196,"IV"]};
+  Object.keys(C).forEach(k=>{const [x,l]=C[k]; s+=`<rect x="${x}" y="84" width="44" height="50" rx="8" fill="var(--prot)"/>`+txt(x+22,113,l,{a:"middle",w:700,fill:"#fff",fs:13});
+    if(m===k){ s+=`<path d="M${x+2} 82 l40 54 M${x+42} 82 l-40 54" stroke="var(--ins)" stroke-width="4"/>`+tri(x+22,74,7,"var(--ins)"); }});
+  s+=`<rect x="276" y="80" width="26" height="56" rx="6" fill="var(--prot)"/>`+txt(289,74,"ATP sintase",{a:"middle",fs:10,w:700});
+  const blocked = ["c1","c2","c3","c4"].includes(m);
+  const spin = (m==="normal")?`<animateTransform attributeName="transform" type="rotate" values="0 289 154;360 289 154" dur="1.4s" repeatCount="indefinite"/>`:"";
+  s+=`<g><circle cx="289" cy="154" r="17" fill="var(--gate)"/><path d="M289 137 V171 M272 154 H306" stroke="var(--surface)" stroke-width="3"/>${spin}</g>`;
+  if(m==="atp") s+=`<rect x="300" y="146" width="18" height="14" rx="3" fill="var(--ins)"/><path d="M303 146 v-5 a6 6 0 0 1 12 0 v5" fill="none" stroke="var(--ins)" stroke-width="2.5"/>`;
+  const ePath = blocked? `M30 109 H${Math.max(36,C[m][0]-4)}` : "M30 109 H246";
+  s+=`<circle r="5" fill="var(--ca)"><animateMotion dur="${blocked?1.2:2.2}s" repeatCount="indefinite" path="${ePath}"/></circle>`;
+  if(!blocked){
+    [52,162,218].forEach((x,i)=>s+=part([[x,150],[x,40]],"0;1",1.6,-i*0.5,"var(--hion)","H⁺","1;0",6));
+    if(m==="normal"){
+      s+=part([[289,40],[289,138]],"0;1",1.1,0,"var(--hion)","H⁺","1;0.2",6);
+      s+=part([[300,170],[344,198]],"0;1",1.4,0,"var(--cresc)","ATP","1;0",9);
+      s+=part([[300,170],[344,198]],"0;1",1.4,-0.7,"var(--cresc)","ATP","1;0",9);
+      s+=txt(150,200,"ATP sendo produzido",{fs:11.5,w:700,fill:"var(--cresc)"});
+    } else if(m==="desacoplador"){
+      s+=`<circle cx="258" cy="109" r="7" fill="var(--bg)" stroke="var(--ins)" stroke-width="2" stroke-dasharray="3 2"/>`+txt(258,74,"furo",{a:"middle",fill:"var(--ins)",w:700,fs:10.5});
+      s+=part([[258,40],[258,160]],"0;1",1,0,"var(--hion)","H⁺","1;0.2",6)+part([[258,40],[258,160]],"0;1",1,-0.5,"var(--hion)","H⁺","1;0.2",6);
+      s+=txt(120,200,"H⁺ volta pelo furo: ATP zero",{fs:11.5,w:700,fill:"var(--ins)"});
+    } else {
+      [[200,30],[230,44],[250,28],[176,40],[150,30]].forEach(p=>s+=still(p[0],p[1],"var(--hion)","H⁺",6));
+      s+=txt(140,200,"turbina travada: ATP zero",{fs:11.5,w:700,fill:"var(--ins)"});
+    }
+  } else s+=txt(140,200,"cadeia interrompida: ATP zero",{fs:11.5,w:700,fill:"var(--ins)"});
+  return s+"</svg>";
+}
+
+function illGUT(m){
+  let s=open("Células do intestino médio")+txt(10,18,"Luz do intestino (pH alcalino)",{fs:10.5});
+  s+=`<line x1="0" y1="96" x2="${W}" y2="96" stroke="var(--cellstroke)" stroke-width="2" stroke-dasharray="6 5"/>`+txt(352,90,"membrana peritrófica",{a:"end",fs:10});
+  const hurt = m==="bt"?[2,3,4]:m==="virus"?[0,1,4]:[];
+  for(let i=0;i<6;i++){const x=12+i*58;
+    let fillAnim = hurt.includes(i)?`<animate attributeName="fill" values="var(--cell);var(--cell);var(--hurt);var(--hurt)" keyTimes="0;0.4;0.75;1" dur="4s" repeatCount="indefinite"/>`:"";
+    let swell = (m==="bt"&&hurt.includes(i))?`<animate attributeName="height" values="70;70;80;80" keyTimes="0;0.5;0.8;1" dur="4s" repeatCount="indefinite"/>`:"";
+    s+=`<rect x="${x}" y="122" width="52" height="70" rx="8" fill="var(--cell)" stroke="var(--cellstroke)">${fillAnim}${swell}</rect>`;
+    for(let v=0;v<5;v++) s+=`<line x1="${x+8+v*9}" y1="122" x2="${x+8+v*9}" y2="112" stroke="var(--cellstroke)" stroke-width="2"/>`;
+    s+=`<circle cx="${x+26}" cy="160" r="7" fill="var(--cellstroke)" opacity=".6"/>`;
+    if(m==="bt"&&hurt.includes(i)) s+=`<circle cx="${x+18}" cy="130" r="4" fill="var(--ink)" opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.45;0.6;1" dur="4s" repeatCount="indefinite"/></circle><circle cx="${x+36}" cy="134" r="3.5" fill="var(--ink)" opacity="0"><animate attributeName="opacity" values="0;0;1;1" keyTimes="0;0.5;0.65;1" dur="4s" repeatCount="indefinite"/></circle>`;
+  }
+  if(m==="bt"){
+    s+=`<g><polygon points="0,-12 9,0 0,12 -9,0" fill="var(--intest)"/><animateTransform attributeName="transform" type="translate" values="180 26;180 62;180 62" keyTimes="0;0.3;1" dur="4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0;0" keyTimes="0;0.3;0.36;1" dur="4s" repeatCount="indefinite"/></g>`;
+    s+=txt(196,30,"cristal Bt",{fill:"var(--intest)",w:700,fs:10.5});
+    [[150,128],[208,128],[266,128]].forEach((p,i)=>s+=part([[180,62],[180,62],[p[0],p[1]],[p[0],p[1]]],"0;0.32;0.5;1",4,0,"var(--ins)","",`0;1;1;0.6`,4));
+    s+=txt(180,212,"toxina abre poros: células rompem",{a:"middle",fs:11.5,w:700,fill:"var(--ins)"});
+  } else if(m==="virus"){
+    [[38,0],[96,-1.3],[270,-2.6]].forEach(([x,b])=>s+=`<g>${hexa(0,0,7,"var(--intest)")}<animateTransform attributeName="transform" type="translate" values="${x} 30;${x} 130;${x} 130" keyTimes="0;0.5;1" dur="4s" begin="${b}s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;1;0" keyTimes="0;0.5;1" dur="4s" begin="${b}s" repeatCount="indefinite"/></g>`);
+    s+=txt(180,212,"vírus infecta e se multiplica nas células",{a:"middle",fs:11.5,w:700,fill:"var(--ins)"});
+  } else s+=txt(180,212,"células saudáveis absorvem o alimento",{a:"middle",fs:11.5,w:700,fill:"var(--ink)"});
+  return s+"</svg>";
+}
+
+function illCORDO(m){
+  let s=open("Órgão sensorial do inseto");
+  s+=`<path d="M40 170 L120 110 L210 140 L300 70" fill="none" stroke="var(--prot)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s+=`<ellipse cx="120" cy="110" rx="20" ry="13" fill="var(--glow)" stroke="var(--ink)"/>`+txt(120,146,"sensor",{a:"middle",fs:10.5,w:700});
+  const ok = m==="normal";
+  for(let i=0;i<3;i++) s+=`<path d="M${86-i*14} ${92-i*10} q-12 18 0 36" fill="none" stroke="var(--nervo)" stroke-width="2.5"><animate attributeName="opacity" values="0;1;0" dur="${ok?1.5:0.5+i*0.17}s" begin="${-i*0.3}s" repeatCount="indefinite"/></path>`;
+  const txts={cordo:["Órgãos cordotonais: posição, som e equilíbrio","sinal embaralhado: o sugador perde a coordenação e para de comer"],octo:["Octopamina: regula excitação e comportamento","amitraz imita o sinal: excitação fora de hora"],pot:["Canais de potássio: volta do neurônio ao repouso","o neurônio não volta ao repouso normalmente"],normal:["Sensor funcionando",""]};
+  const t=txts[m]||txts.cordo;
+  s+=txt(180,24,t[0],{a:"middle",fs:12,w:700,fill:"var(--ink)"})+txt(180,206,t[1],{a:"middle",fs:11,w:700,fill:"var(--ins)"});
+  if(!ok) s+=tri(160,84,9,"var(--ins)")+txt(178,82,"inseticida",{fill:"var(--ins)",w:700,fs:10.5});
+  return s+"</svg>";
+}
+
+function illOUT(m){
+  let s=open("Outros modos de ação");
+  if(m==="gas"){
+    s+=`<rect x="40" y="140" width="280" height="56" rx="10" fill="var(--cell)" stroke="var(--cellstroke)"/>`;
+    for(let i=0;i<14;i++) s+=`<ellipse cx="${58+i*19}" cy="${160+(i%3)*10}" rx="8" ry="5" fill="var(--ca)" opacity=".8"/>`;
+    for(let i=0;i<10;i++){const x=60+i*26; s+=part([[x,150],[x+10,40]],"0;1",3,-i*0.3,"var(--outro)","",`0.9;0`,7);}
+    s+=txt(180,24,"Fumigante: gás que atinge vários alvos ao mesmo tempo",{a:"middle",fs:12,w:700,fill:"var(--ink)"});
+  } else if(m==="rna"){
+    s+=txt(180,24,"RNAi: o RNA de fita dupla silencia um gene vital",{a:"middle",fs:12,w:700,fill:"var(--ink)"});
+    s+=`<path d="M30 70 H150 M30 86 H150" stroke="var(--resp)" stroke-width="4"/>`; for(let x=38;x<150;x+=12) s+=`<line x1="${x}" y1="70" x2="${x}" y2="86" stroke="var(--resp)" stroke-width="2"/>`;
+    s+=txt(90,108,"dsRNA (ledprona)",{a:"middle",fs:10.5,w:700});
+    s+=`<path d="M200 140 H330" stroke="var(--nervo)" stroke-width="4"/>`+txt(265,162,"RNA mensageiro do inseto",{a:"middle",fs:10.5});
+    s+=`<g transform="translate(265 132)"><g><path d="M-10 -14 L10 6 M10 -14 L-10 6" stroke="var(--ink)" stroke-width="3"/><circle cx="-12" cy="10" r="5" fill="none" stroke="var(--ink)" stroke-width="2.5"/><circle cx="12" cy="10" r="5" fill="none" stroke="var(--ink)" stroke-width="2.5"/><animateTransform attributeName="transform" type="rotate" values="-12;12;-12" dur="0.8s" repeatCount="indefinite"/></g></g>`;
+    s+=`<path d="M160 80 Q 220 80 240 118" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/>`;
+    s+=txt(180,206,"sem o RNA mensageiro, a proteína vital não é produzida",{a:"middle",fs:11,w:700,fill:"var(--ins)"});
+  } else if(m==="lipid"){
+    s+=txt(180,24,"Sem síntese de lipídios, o jovem não cresce",{a:"middle",fs:12,w:700,fill:"var(--ink)"});
+    s+=`<ellipse cx="180" cy="115" rx="130" ry="70" fill="var(--cell)" stroke="var(--cellstroke)"/>`;
+    [[130,100,14],[180,90,18],[230,110,13],[160,135,11],[210,140,12]].forEach(([x,y,r],i)=>s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--ca)"><animate attributeName="r" values="${r};${r*0.25};${r}" dur="3s" begin="${-i*0.4}s" repeatCount="indefinite"/></circle>`);
+    s+=txt(180,206,"as gotas de gordura somem: fases jovens param de se desenvolver",{a:"middle",fs:11,w:700,fill:"var(--ins)"});
+  } else if(m==="fungo"){
+    s+=txt(180,24,"Fungo entomopatogênico: infecta pela cutícula",{a:"middle",fs:12,w:700,fill:"var(--ink)"});
+    s+=`<rect x="0" y="118" width="${W}" height="22" fill="var(--ca)" opacity=".55"/>`+txt(352,112,"cutícula do inseto",{a:"end",fs:10.5,w:700});
+    s+=`<rect x="0" y="140" width="${W}" height="80" fill="var(--cell)"/>`+txt(10,212,"interior do inseto",{fs:10.5});
+    [70,180,290].forEach((x,i)=>{
+      s+=`<g><circle r="8" fill="var(--outro)"/><animateTransform attributeName="transform" type="translate" values="${x} 30;${x} 110;${x} 110" keyTimes="0;0.3;1" dur="5s" begin="${-i*0.6}s" repeatCount="indefinite"/></g>`;
+      s+=`<path d="M${x} 116 V160 q0 14 -18 26 M${x} 160 q4 16 20 24" fill="none" stroke="var(--outro)" stroke-width="3" stroke-dasharray="90" stroke-dashoffset="90"><animate attributeName="stroke-dashoffset" values="90;90;0;0" keyTimes="0;0.35;0.8;1" dur="5s" begin="${-i*0.6}s" repeatCount="indefinite"/></path>`;
+    });
+    s+=txt(180,200,"o esporo germina, atravessa a cutícula e coloniza o corpo",{a:"middle",fs:11,w:700,fill:"var(--ins)"});
+  } else if(m==="fisico"){
+    s+=txt(180,24,"Disruptores físicos: óleo e pós minerais",{a:"middle",fs:12,w:700,fill:"var(--ink)"});
+    s+=`<ellipse cx="180" cy="115" rx="120" ry="52" fill="var(--cresc)" opacity=".8"/>`;
+    [100,140,180,220,260].forEach(x=>s+=`<circle cx="${x}" cy="128" r="5" fill="var(--ink)"/>`);
+    s+=txt(180,186,"espiráculos (respiração)",{a:"middle",fs:10.5});
+    s+=`<ellipse cx="180" cy="115" rx="124" ry="56" fill="var(--ca)" opacity="0"><animate attributeName="opacity" values="0;0.65;0.65;0" keyTimes="0;0.5;0.85;1" dur="4s" repeatCount="indefinite"/></ellipse>`;
+    s+=txt(180,208,"o óleo cobre e tampa a respiração; a terra diatomácea desidrata",{a:"middle",fs:11,w:700,fill:"var(--ins)"});
+  } else {
+    s+=txt(180,24,"Alvo desconhecido ou vários mecanismos",{a:"middle",fs:12,w:700,fill:"var(--ink)"});
+    s+=`<circle cx="180" cy="110" r="34" fill="var(--outro)"><animate attributeName="r" values="32;37;32" dur="1.6s" repeatCount="indefinite"/></circle>`+txt(180,124,"?",{a:"middle",fs:40,w:700,fill:"#fff"});
+    [["nervo",60,60],["músculo",300,60],["mitocôndria",60,170],["cutícula",300,170]].forEach(([l,x,y])=>{s+=`<path d="M180 110 L${x} ${y}" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 5"><animate attributeName="stroke-dashoffset" values="0;-20" dur="1s" repeatCount="indefinite"/></path><rect x="${x-46}" y="${y-14}" width="92" height="28" rx="14" fill="var(--surface)" stroke="var(--line)"/>`+txt(x,y+4,l,{a:"middle",fs:11,w:700,fill:"var(--ink)"});});
+    s+=txt(180,212,"não conte como “grupo diferente” garantido na rotação",{a:"middle",fs:11,w:700,fill:"var(--ins)"});
+  }
+  return s+"</svg>";
+}
+
+/* muda: animação por etapas em JS */
+const STAGES=[{x:30,l:"Ovo"},{x:80,l:"1º"},{x:128,l:"2º"},{x:178,l:"3º"},{x:228,l:"4º"},{x:282,l:"Pupa"},{x:334,l:"Adulto"}];
+function larva(sc,col){let g="";for(let i=0;i<4;i++) g+=`<circle cx="${-15+i*9}" cy="0" r="6" fill="${col}"/>`;g+=`<circle cx="22" cy="-2" r="6.5" fill="${col}"/><circle cx="24" cy="-4" r="1.5" fill="var(--ink)"/>`;return `<g transform="scale(${sc})">${g}</g>`;}
+const egg=()=>`<ellipse cx="0" cy="2" rx="7" ry="9" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/>`;
+const pupa=(sc,col)=>`<g transform="scale(${sc||1})"><ellipse cx="0" cy="0" rx="10" ry="18" fill="${col||'#9b6b3c'}"/><path d="M-8 -6 H8 M-9 2 H9 M-7 10 H7" stroke="rgba(0,0,0,.25)" stroke-width="1.5"/></g>`;
+const moth=(sc)=>`<g transform="scale(${sc||1})"><ellipse cx="-12" cy="-4" rx="14" ry="9" fill="var(--intest)" transform="rotate(-20 -12 -4)"/><ellipse cx="12" cy="-4" rx="14" ry="9" fill="var(--intest)" transform="rotate(20 12 -4)"/><ellipse cx="0" cy="0" rx="4" ry="13" fill="var(--ink)"/></g>`;
+const SCRIPTS={
+  normal:[[0,"egg","Ovo"],[1,"l",0.55,"1º ínstar: come e cresce"],[2,"l",0.7,"muda","Muda: nova cutícula de quitina"],[3,"l",0.85,"muda","3º ínstar"],[4,"l",1,"muda","4º ínstar"],[5,"pupa","muda","Pupa"],[6,"moth","muda","Ciclo completo"]],
+  quitina:[[0,"egg","Ovo"],[1,"l",0.55,"Lagarta comeu o produto"],[2,"l",0.7,"muda","2º ínstar"],[3,"dead",0.8,"muda","Não forma a nova cutícula: morre na muda"]],
+  ecdisona:[[0,"egg","Ovo"],[1,"l",0.55,"Lagarta comeu o produto"],[2,"l",0.7,"Para de comer: o falso hormônio chegou"],[2,"dead",0.7,"muda","Muda antes da hora, incompleta: morre"]],
+  juvenil:[[0,"egg","Ovo"],[1,"l",0.55,"1º ínstar"],[2,"l",0.7,"muda","2º ínstar"],[3,"l",0.85,"muda","3º ínstar"],[4,"l",1,"muda","4º ínstar"],[5,"deadpupa","muda","Hormônio juvenil sempre alto: não vira adulto"]],
+  antijuvenil:[[0,"egg","Ovo"],[1,"l",0.55,"1º ínstar"],[2,"l",0.7,"muda","Hormônio juvenil bloqueado"],[5,"pupa",0.6,"muda","Metamorfose precoce: pupa pequena"],[6,"moth",0.6,"muda","Adulto precoce e pequeno"]]
+};
+let mudaTimers=[];
+function illMUDA(m){
+  let s=open("Ciclo de vida da lagarta e as mudas");
+  s+=`<text class="mnote" x="180" y="28" font-size="13" font-weight="700" fill="var(--ink)" text-anchor="middle"></text>`;
+  s+=`<line x1="12" y1="150" x2="350" y2="150" stroke="var(--line)" stroke-width="3"/>`;
+  STAGES.forEach((st,i)=>{s+=`<circle cx="${st.x}" cy="150" r="5" fill="var(--surface)" stroke="var(--muted)" stroke-width="2"/><text class="mlab" data-i="${i}" x="${st.x}" y="172" font-size="12" text-anchor="middle" fill="var(--muted)">${st.l}</text>`;});
+  s+=`<path d="M76 184 q0 8 8 8 h40 q8 0 8 6 q0 -6 8 -6 h40 q8 0 8 -8" fill="none" stroke="var(--muted)" stroke-width="1.3"/>`+txt(154,214,"lagarta",{a:"middle",fs:11});
+  s+=`<circle class="mflash" cx="0" cy="110" r="10" fill="none" stroke="var(--glow)" stroke-width="4" opacity="0"/>`;
+  s+=`<g class="mactor" transform="translate(30 110)"></g>`;
+  return s+"</svg>";
+}
+function runMuda(svg,m){
+  mudaTimers.forEach(clearTimeout); mudaTimers=[];
+  const script=SCRIPTS[m]||SCRIPTS.normal;
+  const actor=svg.querySelector(".mactor"), note=svg.querySelector(".mnote"), flash=svg.querySelector(".mflash"), labs=svg.querySelectorAll(".mlab");
+  function show(f){
+    const [si,kind]=f; const x=STAGES[si].x; const sc=typeof f[2]==="number"?f[2]:1;
+    const rest=f.slice(typeof f[2]==="number"?3:2); const isMolt=rest[0]==="muda"; const msg=isMolt?rest[1]:rest[0];
+    let body="";
+    if(kind==="egg") body=egg();
+    else if(kind==="l") body=larva(sc,"var(--cresc)");
+    else if(kind==="dead") body=larva(sc,"var(--muted)")+`<path d="M-14 -14 L14 14 M14 -14 L-14 14" stroke="var(--ins)" stroke-width="4"/>`;
+    else if(kind==="pupa") body=pupa(sc);
+    else if(kind==="deadpupa") body=larva(0.9,"#9b6b3c")+`<path d="M-14 -14 L14 14 M14 -14 L-14 14" stroke="var(--ins)" stroke-width="4"/>`;
+    else if(kind==="moth") body=moth(sc);
+    actor.setAttribute("transform",`translate(${x} 110)`); actor.innerHTML=body; note.textContent=msg||"";
+    labs.forEach(l=>{const on=+l.dataset.i===si; l.setAttribute("font-weight",on?"700":"400"); l.setAttribute("fill",on?"var(--ink)":"var(--muted)");});
+    if(isMolt && !reduce){flash.setAttribute("cx",x); flash.animate([{opacity:1,r:10},{opacity:0,r:30}],{duration:700}); }
+  }
+  if(reduce){ show(script[script.length-1]); return; }
+  let t=0; script.forEach((f,i)=>{mudaTimers.push(setTimeout(()=>{ if(svg.isConnected) show(f); },t)); t+=1100;});
+  mudaTimers.push(setTimeout(()=>{ if(svg.isConnected) runMuda(svg,m); }, t+1900));
+}
+
+function illus(key,mode){
+  switch(key){
+    case "na": return illNA(mode); case "ach": return illACH(mode); case "cl": return illCL(mode);
+    case "musculo": return illMUSC(mode); case "mito": return illMITO(mode); case "intestino": return illGUT(mode);
+    case "cordo": return illCORDO(mode); case "muda": return illMUDA(mode); default: return illOUT(mode);
+  }
+}
+function mount(el,key,mode){
+  el.innerHTML=illus(key,mode);
+  const svg=el.querySelector("svg");
+  if(key==="muda") runMuda(svg,mode);
+  if(reduce && svg && svg.pauseAnimations) svg.pauseAnimations();
+}
+
+
+
+/* ---------- categorias ---------- */
+const CATS={
+ nervo:{l:"Nervo e Músculo", c:"--c-nervo", t:"--t-nervo"},
+ cresc:{l:"Crescimento e Desenvolvimento", c:"--c-cresc", t:"--t-cresc"},
+ resp:{l:"Respiração Celular", c:"--c-resp", t:"--t-resp"},
+ intest:{l:"Intestino médio", c:"--c-intest", t:"--t-intest"},
+ desc:{l:"Desconhecido ou não especificado", c:"--c-desc", t:"--t-desc"},
+ prot:{l:"Supressor de proteína", c:"--c-prot", t:"--t-prot"}
+};
+
+/* ---------- tabela (página 1) ---------- */
+const S=(s)=>s.split("|");
+const G=[
+ {col:0,n:"1",name:"Inibidores de acetilcolinesterase",cat:"nervo",il:"ach",m:"ache",
+  txt:"Bloqueiam a acetilcolinesterase, a enzima que desmonta a acetilcolina depois que o sinal passa na sinapse. A acetilcolina se acumula e o receptor do neurônio seguinte continua sendo ativado.",
+  sint:"Hiperexcitação: tremores, convulsões, paralisia e morte rápida.",
+  subs:[["1A","Carbamatos",S("Alanycarb|Aldicarb|Bendiocarb|Benfuracarb|Butocarboxim|Butoxycarboxim|Carbaryl|Carbofuran|Carbosulfan|Ethiofencarb|Fenobucarb|Formetanate|Furathiocarb|Isoprocarb|Methiocarb|Methomyl|Metolcarb|Oxamyl|Pirimicarb|Propoxur|Thiodicarb|Thiofanox|Triazamate|Trimethacarb|XMC|Xylylcarb"),"Carbamatos se ligam à enzima de forma reversível."],
+        ["1B","Organofosforados",S("Acephate|Azamethiphos|Azinphos-ethyl|Azinphos-methyl|Cadusafos|Chlorethoxyfos|Chlorfenvinphos|Chlormephos|Chlorpyrifos|Chlorpyrifos-methyl|Coumaphos|Cyanophos|Demeton-S-methyl|Diazinon|Dichlorvos/DDVP|Dicrotophos|Dimethoate|Dimethylvinphos|Disulfoton|EPN|Ethion|Ethoprophos|Famphur|Fenamiphos|Fenitrothion|Fenthion|Fosthiazate|Heptenophos|Imicyafos|Isofenphos|Isopropyl O-(methoxyaminothiophosphoryl) salicylate|Isoxathion|Malathion|Mecarbam|Methamidophos|Methidathion|Mevinphos|Monocrotophos|Naled|Omethoate|Oxydemeton-methyl|Parathion|Parathion-methyl|Phenthoate|Phorate|Phosalone|Phosmet|Phosphamidon|Phoxim|Pirimiphos-methyl|Profenofos|Propetamphos|Prothiofos|Pyraclofos|Pyridaphenthion|Quinalphos|Sulfotep|Tebupirimfos|Temephos|Terbufos|Tetrachlorvinphos|Thiometon|Triazophos|Trichlorfon|Vamidothion"),"Organofosforados fosforilam a enzima, ligação mais duradoura que a dos carbamatos."]],
+  tip:"1A e 1B têm química diferente, mas o mesmo alvo: carbamato seguido de organofosforado não é rotação."},
+ {col:0,n:"2",name:"Bloqueadores de canais de cloro mediados pelo GABA",cat:"nervo",il:"cl",m:"bloqueio",
+  txt:"O GABA é o “freio” do sistema nervoso: abre canais de cloro que acalmam o neurônio. Esses produtos tampam o canal, o freio deixa de funcionar e o neurônio dispara sem controle.",
+  sint:"Hiperexcitação, convulsões e morte.",
+  subs:[["2A","Ciclodienos",S("Chlordane|Endosulfan"),"Organoclorados antigos."],["2B","Fenilpirazois (fiproles)",S("Ethiprole|Fipronil"),"Muito usados em tratamento de sementes, iscas e no solo."]],
+  tip:"Não alternar 2A e 2B entre si: mesmo canal."},
+ {col:0,n:"3",name:"Moduladores de canais de sódio",cat:"nervo",il:"na",m:"piretroide",
+  txt:"Ligam-se ao canal de sódio do axônio e o mantêm aberto. O sódio continua entrando e o nervo dispara impulsos repetidos.",
+  sint:"Hiperexcitação e efeito de choque (knockdown): o inseto cai rápido.",
+  subs:[["3A","Piretroides e Piretrinas",S("Acrinathrin|Allethrin|d-cis-trans Allethrin|d-trans Allethrin|Bifenthrin|Bioallethrin|Bioallethrin S-cyclopentenyl isomer|Bioresmethrin|Cycloprothrin|Cyfluthrin|beta-Cyfluthrin|Cyhalothrin|lambda-Cyhalothrin|gamma-Cyhalothrin|Cypermethrin|alpha-Cypermethrin|beta-Cypermethrin|theta-Cypermethrin|zeta-Cypermethrin|Cyphenothrin [(1R)-trans-isomers]|Deltamethrin|Empenthrin [(EZ)-(1R)-isomers]|Esfenvalerate|Etofenprox|Fenpropathrin|Fenvalerate|Flucythrinate|Flumethrin|tau-Fluvalinate|Halfenprox|Imiprothrin|Kadethrin|Permethrin|Phenothrin [(1R)-trans-isomer]|Prallethrin|Pyrethrins (pyrethrum)|Resmethrin|Silafluofen|Tefluthrin|Tetramethrin|Tetramethrin [(1R)-isomers]|Tralomethrin|Transfluthrin"),"Piretrinas vêm da flor do crisântemo; piretroides são versões sintéticas e mais estáveis."],
+        ["3B","DDT, Metoxicloro",S("DDT|Methoxychlor"),"Organoclorados antigos com o mesmo alvo."]],
+  tip:"Resistência do tipo kdr (alteração no canal de sódio) afeta todo o grupo 3."},
+ {col:0,n:"4",name:"Moduladores competitivos de receptores nicotínicos da acetilcolina",cat:"nervo",il:"ach",m:"agonista",
+  txt:"Imitam a acetilcolina e ativam o receptor nicotínico do neurônio. A enzima acetilcolinesterase não consegue destruí-los, então o receptor continua ativado.",
+  sint:"Hiperexcitação, tremores e paralisia. Muito usados contra sugadores.",
+  subs:[["4A","Neonicotinoides",S("Acetamiprid|Clothianidin|Dinotefuran|Imidacloprid|Nitenpyram|Thiacloprid|Thiamethoxam"),"Em geral sistêmicos: a planta absorve e o sugador ingere."],["4B","Nicotina",S("Nicotina"),"A molécula natural do tabaco."],["4C","Sulfoxaminas",S("Sulfoxaflor"),""],["4D","Butenolides",S("Flupyradifurone"),""],["4E","Mesoionicos",S("Triflumezopyrim|Dicloromezotiaz"),""],["4F","Pyridylidenes",S("Flupyrimin"),""]],
+  tip:"Os subgrupos 4A a 4F agem no mesmo receptor. Alternar entre eles não é uma rotação segura."},
+ {col:1,n:"5",name:"Moduladores alostéricos de receptores nicotínicos da acetilcolina – Sítio I",cat:"nervo",il:"ach",m:"agonista",
+  txt:"Ligam-se ao receptor nicotínico num sítio diferente (alostérico) daquele usado pelos neonicotinoides e o mantêm ativado.",
+  sint:"Contrações involuntárias, tremores e paralisia.",
+  subs:[["","Spinosinas",S("Spinosad|Spinetoram"),"Produzidas por fermentação da bactéria Saccharopolyspora spinosa."]],
+  tip:"Mesmo receptor do grupo 4, mas sítio diferente: o IRAC trata como grupos distintos."},
+ {col:1,n:"6",name:"Moduladores alostéricos de canais de cloro mediados pelo glutamato",cat:"nervo",il:"cl",m:"ativa",
+  txt:"Abrem e mantêm abertos os canais de cloro controlados pelo glutamato. Com cloro demais entrando, o neurônio não consegue disparar.",
+  sint:"Paralisia: o inseto para de se alimentar.",
+  subs:[["","Avermectinas, Milbemicinas",S("Abamectin|Emamectin benzoate|Lepimectin|Milbemectin"),"Derivados de fermentação de bactérias do gênero Streptomyces."]],
+  tip:"Também eficazes contra ácaros."},
+ {col:1,n:"7",name:"Mímicos do hormônio juvenil",cat:"cresc",il:"muda",m:"juvenil",
+  txt:"Imitam o hormônio juvenil, que mantém o inseto na fase jovem. Com ele sempre presente, o inseto não completa a metamorfose.",
+  sint:"Não chega a adulto; ovos e ninfas também são afetados. Ação lenta.",
+  subs:[["7A","Análogos do hormônio juvenil",S("Hydroprene|Kinoprene|Methoprene"),""],["7B","Fenoxicarb",S("Fenoxicarb"),""],["7C","Pyriproxyfen",S("Pyriproxyfen"),"Muito usado contra mosca-branca."]],
+  tip:"Funcionam melhor em fases jovens; não têm efeito de choque."},
+ {col:1,n:"8",name:"Miscelânea: Inibidores não-específicos (múltiplos sítios)",cat:"desc",il:"outros",m:"gas",
+  txt:"Atingem vários alvos ao mesmo tempo, sem um sítio de ação único. Muitos são fumigantes de solo, de estruturas ou de grãos.",
+  sint:"Toxicidade geral, em várias funções do organismo.",
+  subs:[["8A","Alifático halogenado",["Brometo de metila e outros alifáticos halogenados"],""],["8B","Cloropicrina",S("Chloropicrin"),""],["8C","Fluoretos",S("Cryolite|Sulfuryl fluoride"),""],["8D","Boratos",S("Borax|Boric acid|Disodium octaborate|Sodium borate|Sodium metaborate"),""],["8E","Borax",S("Borax"),""],["8F","Geradores de metil isotiocianato",S("Dazomet|Metam|Methyl isothiocyanate"),""]],
+  tip:"Por terem vários alvos, a resistência a eles é rara."},
+ {col:1,n:"9",name:"Moduladores de canais TRPV de órgãos cordotonais",cat:"nervo",il:"cordo",m:"cordo",
+  txt:"Os órgãos cordotonais são sensores de posição, audição e equilíbrio. Esses produtos desregulam os canais TRPV desses sensores.",
+  sint:"Sugadores perdem a coordenação e param de se alimentar logo após a aplicação.",
+  subs:[["9B","Derivados de piridina de azometina",S("Pymetrozine|Pyrifluquinazon"),""],["9D","Pyropenes",S("Afidopyropen"),""]],
+  tip:"Seletivos para pulgões, moscas-brancas e cigarrinhas."},
+ {col:1,n:"10",name:"Inibidores de crescimento de ácaros afetando CHS1",cat:"cresc",il:"muda",m:"quitina",
+  txt:"Atrapalham a formação de quitina em ácaros, afetando ovos e fases jovens.",
+  sint:"Ovos não eclodem e jovens não completam a muda. Adultos sobrevivem.",
+  subs:[["10A","Clofentezine, Diflovidazin, Hexythiazox",S("Clofentezine|Diflovidazin|Hexythiazox"),""],["10B","Etoxazole",S("Etoxazole"),""]],
+  tip:"Acaricidas: combine com produtos que matem adultos quando a população já estiver alta. A animação usa uma lagarta, mas o princípio é o mesmo."},
+ {col:1,n:"11",name:"Disruptores microbianos da membrana do mesêntero",cat:"intest",il:"intestino",m:"bt",
+  txt:"Toxinas de bactérias que precisam ser ingeridas. No intestino alcalino são ativadas, ligam-se às células do mesêntero e abrem poros.",
+  sint:"A lagarta para de comer em poucas horas e morre em alguns dias.",
+  subs:[["11A","Bacillus thuringiensis e proteínas inseticidas produzidas",["Bacillus thuringiensis subsp. israelensis","Bacillus thuringiensis subsp. aizawai","Bacillus thuringiensis subsp. kurstaki","Bacillus thuringiensis subsp. tenebrionis","B.t. crop proteins:","Cry1Ab","Cry1Ac","Cry1Fa","Cry1A.105","Cry2Ab","Vip3A","mCry3A","Cry3Ab","Cry3Bb","Cry34Ab1/Cry35Ab1"],"As proteínas Cry e Vip também são expressas nas plantas Bt."],["11B","Bacillus sphaericus",["Bacillus sphaericus"],"Usado principalmente contra larvas de mosquitos."]],
+  tip:"Seletivos: preservam inimigos naturais. Plantas Bt também entram na conta da rotação."},
+ {col:1,n:"12",name:"Inibidores de ATP sintetase mitocontrial",cat:"resp",il:"mito",m:"atp",
+  txt:"Travam a ATP sintase, a “turbina” da mitocôndria que produz ATP, a energia da célula.",
+  sint:"Falta de energia: o inseto fica lento, para de comer e morre.",
+  subs:[["12A","Diafenthiuron",S("Diafenthiuron"),""],["12B","Organoestânicos",S("Azocyclotin|Cyhexatin|Fenbutatin oxide"),""],["12C","Propargite",S("Propargite"),""],["12D","Tetradifon",S("Tetradifon"),""]],
+  tip:"Vários são acaricidas."},
+ {col:1,n:"13",name:"Desacopladores da fosforilação oxidativa via disrupção do gradiente de próton",cat:"resp",il:"mito",m:"desacoplador",
+  txt:"Fazem os prótons (H⁺) voltarem pela membrana da mitocôndria sem passar pela ATP sintase. A cadeia respiratória funciona, mas não sai ATP.",
+  sint:"Falta de energia, inatividade e morte.",
+  subs:[["","Chlorfenapyr",S("Chlorfenapyr"),"Pró-inseticida: é ativado dentro do inseto."],["","Dinitrofenol",S("DNOC"),""],["","Sulfluramida",S("Sulfluramid"),"Usado em iscas formicidas."]],
+  tip:"Alvo diferente dos neurotóxicos: boa opção de rotação."},
+ {col:2,n:"14",name:"Bloqueadores de canais dos receptores nicotínicos da acetilcolina",cat:"nervo",il:"ach",m:"bloqueio",
+  txt:"Tampam o canal do receptor nicotínico. A acetilcolina chega, mas o sinal não passa.",
+  sint:"Paralisia e parada da alimentação.",
+  subs:[["","Análogos de nereistoxina",S("Bensultap|Cartap hydrochloride|Thiocyclam|Thiosultap-sodium"),"A nereistoxina é uma toxina natural de um verme marinho."]],
+  tip:"Mesmo receptor dos grupos 4 e 5, mas o efeito é o oposto: bloqueio em vez de ativação."},
+ {col:2,n:"15",name:"Inibidores da biossíntese de quitina afetando CHS1",cat:"cresc",il:"muda",m:"quitina",
+  txt:"Impedem a produção de quitina, o principal componente da cutícula. Na muda seguinte a lagarta não consegue formar a cutícula nova.",
+  sint:"Morte na muda; ação lenta, melhor em lagartas pequenas.",
+  subs:[["","Benzoilureias",S("Bistrifluron|Chlorfluazuron|Diflubenzuron|Flucycloxuron|Flufenoxuron|Hexaflumuron|Lufenuron|Novaluron|Noviflumuron|Teflubenzuron|Triflumuron"),""]],
+  tip:"Aplicar no início da infestação."},
+ {col:2,n:"16",name:"Inibidores da biossíntese de quitina, tipo 1, Hemiptera",cat:"cresc",il:"muda",m:"quitina",
+  txt:"Também inibem a quitina, mas em hemípteros: moscas-brancas, cigarrinhas e cochonilhas.",
+  sint:"Ninfas morrem na muda; reduz a postura.",
+  subs:[["","Buprofezin",S("Buprofezin"),""]],
+  tip:"A animação usa uma lagarta; em hemípteros o efeito aparece nas ninfas."},
+ {col:2,n:"17",name:"Disruptores da ecdise, Diptera",cat:"cresc",il:"muda",m:"quitina",
+  txt:"Atrapalham a muda das larvas de moscas (Diptera).",
+  sint:"Larvas não completam a muda.",
+  subs:[["","Cyromazine",S("Cyromazine"),""]],tip:"Usado contra larvas de moscas, como a mosca-minadora."},
+ {col:2,n:"18",name:"Agonistas de receptores de ecdisteroides",cat:"cresc",il:"muda",m:"ecdisona",
+  txt:"Imitam a ecdisona, o hormônio que dispara a muda. A lagarta para de comer e começa uma muda antes da hora, que não consegue terminar.",
+  sint:"Parada de alimentação em poucas horas e muda precoce letal.",
+  subs:[["","Diacilhidrazinas",S("Chromafenozide|Halofenozide|Methoxyfenozide|Tebufenozide"),""]],
+  tip:"Seletivos para lagartas e pouco tóxicos para inimigos naturais."},
+ {col:2,n:"19",name:"Agonistas de receptores de octopamina",cat:"nervo",il:"cordo",m:"octo",
+  txt:"Imitam a octopamina, um neurotransmissor que regula excitação e comportamento em insetos e ácaros.",
+  sint:"Excitação fora de hora, desorientação e queda na alimentação.",
+  subs:[["","Amitraz",S("Amitraz"),""]],tip:"Muito usado contra ácaros e carrapatos."},
+ {col:2,n:"20",name:"Inibidores do Complexo III da cadeia de transporte de elétrons na mitocôndria",cat:"resp",il:"mito",m:"c3",
+  txt:"Bloqueiam o complexo III da cadeia respiratória. O fluxo de elétrons para e não há bombeamento de H⁺ nem produção de ATP.",
+  sint:"Falta de energia e morte.",
+  subs:[["20A","Hidrametilnona",S("Hydramethylnon"),"Usado em iscas."],["20B","Acequinocil",S("Acequinocyl"),""],["20C","Fluacrypyrim",S("Fluacrypyrim"),""],["20D","Bifenazato",S("Bifenazate"),""]],tip:"Vários são acaricidas."},
+ {col:2,n:"21",name:"Inibidores do Complexo I da cadeia de transporte de elétrons na mitocôndria",cat:"resp",il:"mito",m:"c1",
+  txt:"Bloqueiam o complexo I, o primeiro da cadeia respiratória. Sem fluxo de elétrons não há ATP.",
+  sint:"Falta de energia, paralisia e morte.",
+  subs:[["21A","Acaricidas e Inseticidas METI",S("Fenazaquin|Fenpyroximate|Pyrimidifen|Pyridaben|Tebufenpyrad|Tolfenpyrad"),"METI: inibidores do transporte de elétrons na mitocôndria."],["21B","Rotenona",S("Rotenone"),"De origem vegetal."]],tip:"Não alternar os METI entre si."},
+ {col:2,n:"22",name:"Bloqueadores de canais de sódio dependentes da voltagem",cat:"nervo",il:"na",m:"oxadiazina",
+  txt:"Tampam o canal de sódio do axônio. O impulso nervoso não passa.",
+  sint:"Parada de alimentação e paralisia.",
+  subs:[["22A","Oxadiazinas",S("Indoxacarb"),"O indoxacarbe é ativado dentro do inseto."],["22B","Semicarbazonas",S("Metaflumizone"),""]],
+  tip:"Mesmo canal do grupo 3, mas com efeito oposto: bloqueio em vez de abertura."},
+ {col:2,n:"23",name:"Inibidores da acetil CoA carboxilase",cat:"cresc",il:"outros",m:"lipid",
+  txt:"Bloqueiam a síntese de lipídios (gorduras). Sem lipídios, as fases jovens não se desenvolvem e as fêmeas põem menos ovos.",
+  sint:"Ação lenta sobre ovos, ninfas e ácaros jovens.",
+  subs:[["","Derivados de ácido tetrônico e tetrâmico",S("Spidoxamat|Spirodiclofen|Spiromesifen|Spiropidion|Spirotetramat"),"O espirotetramate é sistêmico, com movimento para cima e para baixo na planta."]],tip:"Usados contra ácaros, moscas-brancas, pulgões e cochonilhas."},
+ {col:2,n:"24",name:"Inibidores do Complexo IV da cadeia de transporte de elétrons na mitocôndria",cat:"resp",il:"mito",m:"c4",
+  txt:"Bloqueiam o complexo IV, o último da cadeia respiratória. A célula fica sem ATP.",
+  sint:"Morte rápida por falta de energia.",
+  subs:[["24A","Fosforetos",S("Aluminium phosphide|Calcium phosphide|Phosphine|Zinc phosphide"),"Liberam fosfina; fumigantes de grãos armazenados."],["24B","Cianetos",S("Calcium cyanide|Potassium cyanide|Sodium cyanide"),""]],tip:"Fumigação exige vedação correta para não selecionar resistência."},
+ {col:2,n:"25",name:"Inibidores do Complexo II da cadeia de transporte de elétrons na mitocôndria",cat:"resp",il:"mito",m:"c2",
+  txt:"Bloqueiam o complexo II da cadeia respiratória.",
+  sint:"Falta de energia e morte.",
+  subs:[["25A","Derivados de beta-ketonitrila",S("Cyenopyrafen|Cyflumetofen"),""],["25B","Carboxanilidas",S("Pyflubumide"),""]],tip:"Usados como acaricidas."},
+ {col:2,n:"28",name:"Moduladores de receptores de rianodina",cat:"nervo",il:"musculo",m:"diamida",
+  txt:"Ativam os receptores de rianodina do músculo, que guardam o cálcio. O cálcio sai sem controle, o músculo contrai e não relaxa.",
+  sint:"Parada rápida da alimentação e paralisia.",
+  subs:[["","Diamidas",S("Chlorantraniliprole|Cyantraniliprole|Cyclaniliprole|Flubendiamide|Tetraniliprole"),""]],tip:"Melhor em lagartas pequenas. Não usar duas diamidas em sequência."},
+ {col:2,n:"29",name:"Moduladores de órgãos cordotonais – alvo de ação indefinido",cat:"nervo",il:"cordo",m:"cordo",
+  txt:"Afetam os órgãos cordotonais (sensores de posição e equilíbrio), mas o alvo exato ainda não foi definido.",
+  sint:"Sugadores param de se alimentar.",
+  subs:[["","Flonicamide",S("Flonicamid"),""]],tip:"Seletivo para pulgões e moscas-brancas."},
+ {col:2,n:"30",name:"Moduladores alostéricos de canais de cloro mediados pelo GABA",cat:"nervo",il:"cl",m:"bloqueio",
+  txt:"Bloqueiam o canal de cloro do GABA por um sítio diferente do usado pelos fiproles (grupo 2). O freio do sistema nervoso deixa de funcionar.",
+  sint:"Hiperexcitação e paralisia.",
+  subs:[["","Metadiamidas, Isoxazolines",S("Broflanilide|Fluxametamide|Isocycloseram"),""]],tip:"Mesmo canal do grupo 2, mas sítio diferente."},
+ {col:3,n:"31",name:"Disruptores virais da membrana peritrófica do intestino médio",cat:"intest",il:"intestino",m:"virus",
+  txt:"Vírus que a lagarta ingere. Atravessam a membrana peritrófica, infectam as células do intestino e se multiplicam no corpo.",
+  sint:"Lagarta para de comer, fica mole e morre em poucos dias.",
+  subs:[["","Granuloviruses (GVs)",["Cydia pomonella GV","Thaumatotibia leucotreta GV"],""],["","Nucleopolyhedroviruses (NPVs)",["Anticarsia gemmatalis MNPV","Helicoverpa armigera NPV"],"O baculovírus da lagarta-da-soja é um exemplo clássico de controle biológico no Brasil."]],
+  tip:"Muito específicos: cada vírus atua numa espécie ou em poucas espécies."},
+ {col:3,n:"32",name:"Moduladores alostéricos de receptores nicotínicos da acetilcolina (nAChR) – Sítio II",cat:"nervo",il:"ach",m:"agonista",
+  txt:"Peptídeo que modula o receptor nicotínico por um sítio diferente dos grupos 4 e 5.",
+  sint:"Alteração da transmissão nervosa.",
+  subs:[["","GS-omega/kappa HXTX-Hv1a peptide",S("GS-omega/kappa HXTX-Hv1a peptide"),""]],tip:""},
+ {col:3,n:"33",name:"Moduladores de canais de potássio ativados pelo cálcio",cat:"nervo",il:"cordo",m:"pot",
+  txt:"Alteram canais de potássio do neurônio, que controlam a volta ao repouso depois de cada impulso.",
+  sint:"Alteração da atividade nervosa.",
+  subs:[["","Acynonapyr",S("Acynonapyr"),""]],tip:"Acaricida."},
+ {col:3,n:"34",name:"Inibidores do complexo III do transporte de elétrons da mitocôndria",cat:"resp",il:"mito",m:"c3",
+  txt:"Bloqueiam o complexo III da cadeia respiratória num sítio diferente do grupo 20.",
+  sint:"Falta de energia e morte.",
+  subs:[["","Flometoquin",S("Flometoquin"),""]],tip:""},
+ {col:3,n:"35",name:"RNA interferente mediando supressão de alvos",cat:"prot",il:"outros",m:"rna",
+  txt:"Um RNA de fita dupla, desenhado para um gene essencial do inseto-alvo, faz a célula destruir o RNA mensageiro desse gene. A proteína vital deixa de ser produzida.",
+  sint:"O inseto para de se alimentar e morre em alguns dias.",
+  subs:[["","Ledprona",S("Ledprona"),"Desenvolvido para o besouro-da-batata (Leptinotarsa decemlineata)."]],tip:"Muito específico para a espécie-alvo."},
+ {col:3,n:"36",name:"Moduladores de órgãos cordotonais – sítio alvo indefinido",cat:"nervo",il:"cordo",m:"cordo",
+  txt:"Agem nos órgãos cordotonais por um sítio diferente dos grupos 9 e 29.",
+  sint:"Sugadores param de se alimentar.",
+  subs:[["","Pyridazine pyrazolecarboxamides",S("Dimpropyridaz"),""]],tip:""},
+ {col:3,n:"37",name:"Inibidor do transportador vesicular de acetilcolina (VAChT)",cat:"nervo",il:"ach",m:"vacht",
+  txt:"Impede que a acetilcolina seja guardada nas vesículas do neurônio. Sem acetilcolina para liberar, a transmissão falha.",
+  sint:"Paralisia.",
+  subs:[["","Oxazosulfyl",S("Oxazosulfyl"),""]],tip:""},
+ {col:3,n:"UN",name:"Compostos com modo de ação desconhecido ou incerto",cat:"desc",il:"outros",m:"unknown",
+  txt:"Compostos cujo sítio de ação ainda não foi determinado ou que agem em vários alvos.",
+  sint:"Varia conforme o produto.",
+  subs:[["","Azadirachtin",["Azadirachtin"],"Extraída do nim: repele, reduz a alimentação e atrapalha o crescimento."],["","Benzoximate",["Benzoximate"],""],["","Bifenazate",["Bifenazate"],""],["","Bromopropylate",["Bromopropylate"],""],["","Chinomethionat",["Chinomethionat"],""],["","Dicofol",["Dicofol"],""],["","Calda sulfocálcica",["Lime sulfur"],""],["","Mancozeb",["Mancozeb"],""],["","Oxazosulfyl",["Oxazosulfyl"],""],["","Pyridalyl",["Pyridalyl"],""]],
+  tip:"UN não é um grupo único: dois produtos UN podem ou não ter o mesmo alvo."},
+ {col:3,n:"UNB",name:"Bactérias (não-Bt)",cat:"desc",il:"outros",m:"unknown",txt:"Bactérias que atuam sobre insetos por mecanismos variados, diferentes do Bt.",sint:"Varia conforme o agente.",
+  subs:[["","",["Burkholderia spp","Wolbachia pipientis (Zap)"],"Wolbachia é usada para reduzir populações de mosquitos."]],tip:""},
+ {col:3,n:"UNE",name:"Extratos botânicos",cat:"desc",il:"outros",m:"unknown",txt:"Extratos de plantas com vários compostos ativos ao mesmo tempo.",sint:"Repelência, redução da alimentação e toxicidade geral.",
+  subs:[["","",["Chenopodium ambrosioides","óleo de Neen","monoestéres de ácidos graxos com glicerol ou propanediol"],""]],tip:""},
+ {col:3,n:"UNF",name:"Fungos",cat:"desc",il:"outros",m:"fungo",txt:"Fungos entomopatogênicos: o esporo gruda na cutícula, germina, atravessa o tegumento e coloniza o corpo do inseto.",sint:"Morte em alguns dias; o inseto fica coberto pelo fungo.",
+  subs:[["","",["Isolados de Beauveria bassiana","Isolado F52 de Metarhizium brunneum","isolado 97 de Paecilomyces fumosoroseus Apopka"],""]],tip:"Precisam de umidade para infectar."},
+ {col:3,n:"UNM",name:"Disruptores físicos e mecânicos não específicos",cat:"desc",il:"outros",m:"fisico",txt:"Agem de forma física: o óleo cobre e asfixia, e a terra diatomácea arranha a cutícula e desidrata o inseto.",sint:"Asfixia ou desidratação.",
+  subs:[["","",["Terra diatomácea","óleo mineral"],""]],tip:"Resistência praticamente inexistente."},
+ {col:3,n:"UNP",name:"Peptídeos",cat:"desc",il:"outros",m:"unknown",txt:"Peptídeos com ação inseticida cujo alvo não foi definido.",sint:"Varia conforme o peptídeo.",subs:[["","",[],""]],tip:""}
+];
+
+const PT={"Alanycarb":"Alanicarbe","Aldicarb":"Aldicarbe","Bendiocarb":"Bendiocarbe","Benfuracarb":"Benfuracarbe","Butocarboxim":"Butocarboxim","Butoxycarboxim":"Butoxicarboxim","Carbaryl":"Carbaril","Carbofuran":"Carbofurano","Carbosulfan":"Carbossulfano","Ethiofencarb":"Etiofencarbe","Fenobucarb":"Fenobucarbe","Formetanate":"Formetanato","Furathiocarb":"Furatiocarbe","Isoprocarb":"Isoprocarbe","Methiocarb":"Metiocarbe","Methomyl":"Metomil","Metolcarb":"Metolcarbe","Oxamyl":"Oxamil","Pirimicarb":"Pirimicarbe","Propoxur":"Propoxur","Thiodicarb":"Tiodicarbe","Thiofanox":"Tiofanox","Triazamate":"Triazamato","Trimethacarb":"Trimetacarbe","Xylylcarb":"Xililcarbe",
+"Acephate":"Acefato","Azamethiphos":"Azametifós","Azinphos-ethyl":"Azinfós-etílico","Azinphos-methyl":"Azinfós-metílico","Cadusafos":"Cadusafós","Chlorethoxyfos":"Cloretoxifós","Chlorfenvinphos":"Clorfenvinfós","Chlormephos":"Clormefós","Chlorpyrifos":"Clorpirifós","Chlorpyrifos-methyl":"Clorpirifós-metílico","Coumaphos":"Cumafós","Cyanophos":"Cianofós","Demeton-S-methyl":"Demetom-S-metílico","Diazinon":"Diazinona","Dichlorvos/DDVP":"Diclorvós (DDVP)","Dicrotophos":"Dicrotofós","Dimethoate":"Dimetoato","Dimethylvinphos":"Dimetilvinfós","Disulfoton":"Dissulfotom","Ethion":"Etiona","Ethoprophos":"Etoprofós","Famphur":"Fanfur","Fenamiphos":"Fenamifós","Fenitrothion":"Fenitrotiona","Fenthion":"Fentiona","Fosthiazate":"Fostiazato","Heptenophos":"Heptenofós","Imicyafos":"Imiciafós","Isofenphos":"Isofenfós","Isopropyl O-(methoxyaminothiophosphoryl) salicylate":"Salicilato de isopropil O-(metoxiaminotiofosforil)","Isoxathion":"Isoxationa","Malathion":"Malationa","Mecarbam":"Mecarbam","Methamidophos":"Metamidofós","Methidathion":"Metidationa","Mevinphos":"Mevinfós","Monocrotophos":"Monocrotofós","Naled":"Nalede","Omethoate":"Ometoato","Oxydemeton-methyl":"Oxidemetom-metílico","Parathion":"Parationa","Parathion-methyl":"Parationa-metílica","Phenthoate":"Fentoato","Phorate":"Forato","Phosalone":"Fosalona","Phosmet":"Fosmete","Phosphamidon":"Fosfamidona","Phoxim":"Foxim","Pirimiphos-methyl":"Pirimifós-metílico","Profenofos":"Profenofós","Propetamphos":"Propetanfós","Prothiofos":"Protiofós","Pyraclofos":"Piraclofós","Pyridaphenthion":"Piridafentiona","Quinalphos":"Quinalfós","Sulfotep":"Sulfotepe","Tebupirimfos":"Tebupirinfós","Temephos":"Temefós","Terbufos":"Terbufós","Tetrachlorvinphos":"Tetraclorvinfós","Thiometon":"Tiometom","Triazophos":"Triazofós","Trichlorfon":"Triclorfom","Vamidothion":"Vamidotiona",
+"Chlordane":"Clordano","Endosulfan":"Endossulfam","Ethiprole":"Etiprole","Fipronil":"Fipronil",
+"Acrinathrin":"Acrinatrina","Allethrin":"Aletrina","d-cis-trans Allethrin":"d-cis-trans-aletrina","d-trans Allethrin":"d-trans-aletrina","Bifenthrin":"Bifentrina","Bioallethrin":"Bioaletrina","Bioallethrin S-cyclopentenyl isomer":"Bioaletrina (isômero S-ciclopentenil)","Bioresmethrin":"Bioresmetrina","Cycloprothrin":"Cicloprotrina","Cyfluthrin":"Ciflutrina","beta-Cyfluthrin":"Beta-ciflutrina","Cyhalothrin":"Cialotrina","lambda-Cyhalothrin":"Lambda-cialotrina","gamma-Cyhalothrin":"Gama-cialotrina","Cypermethrin":"Cipermetrina","alpha-Cypermethrin":"Alfa-cipermetrina","beta-Cypermethrin":"Beta-cipermetrina","theta-Cypermethrin":"Teta-cipermetrina","zeta-Cypermethrin":"Zeta-cipermetrina","Cyphenothrin [(1R)-trans-isomers]":"Cifenotrina [isômeros (1R)-trans]","Deltamethrin":"Deltametrina","Empenthrin [(EZ)-(1R)-isomers]":"Empentrina [isômeros (EZ)-(1R)]","Esfenvalerate":"Esfenvalerato","Etofenprox":"Etofenproxi","Fenpropathrin":"Fenpropatrina","Fenvalerate":"Fenvalerato","Flucythrinate":"Flucitrinato","Flumethrin":"Flumetrina","tau-Fluvalinate":"Tau-fluvalinato","Halfenprox":"Halfenproxi","Imiprothrin":"Imiprotrina","Kadethrin":"Cadetrina","Permethrin":"Permetrina","Phenothrin [(1R)-trans-isomer]":"Fenotrina [isômero (1R)-trans]","Prallethrin":"Praletrina","Pyrethrins (pyrethrum)":"Piretrinas (piretro)","Resmethrin":"Resmetrina","Silafluofen":"Silafluofeno","Tefluthrin":"Teflutrina","Tetramethrin":"Tetrametrina","Tetramethrin [(1R)-isomers]":"Tetrametrina [isômeros (1R)]","Tralomethrin":"Tralometrina","Transfluthrin":"Transflutrina","Methoxychlor":"Metoxicloro",
+"Acetamiprid":"Acetamiprido","Clothianidin":"Clotianidina","Dinotefuran":"Dinotefuram","Imidacloprid":"Imidacloprido","Nitenpyram":"Nitempiram","Thiacloprid":"Tiacloprido","Thiamethoxam":"Tiametoxam","Sulfoxaflor":"Sulfoxaflor","Flupyradifurone":"Flupiradifurona","Triflumezopyrim":"Triflumezopirim","Dicloromezotiaz":"Diclomezotiaz","Flupyrimin":"Flupirimina",
+"Spinosad":"Espinosade","Spinetoram":"Espinetoram","Abamectin":"Abamectina","Emamectin benzoate":"Benzoato de emamectina","Lepimectin":"Lepimectina","Milbemectin":"Milbemectina",
+"Hydroprene":"Hidropreno","Kinoprene":"Quinopreno","Methoprene":"Metopreno","Fenoxicarb":"Fenoxicarbe","Pyriproxyfen":"Piriproxifem",
+"Chloropicrin":"Cloropicrina","Cryolite":"Criolita","Sulfuryl fluoride":"Fluoreto de sulfurila","Borax":"Bórax","Boric acid":"Ácido bórico","Disodium octaborate":"Octaborato dissódico","Sodium borate":"Borato de sódio","Sodium metaborate":"Metaborato de sódio","Dazomet":"Dazomete","Metam":"Metam","Methyl isothiocyanate":"Isotiocianato de metila",
+"Pymetrozine":"Pimetrozina","Pyrifluquinazon":"Pirifluquinazona","Afidopyropen":"Afidopiropeno","Clofentezine":"Clofentezina","Diflovidazin":"Diflovidazina","Hexythiazox":"Hexitiazox","Etoxazole":"Etoxazol",
+"B.t. crop proteins:":"Proteínas Bt em plantas:",
+"Diafenthiuron":"Diafentiurom","Azocyclotin":"Azociclotina","Cyhexatin":"Ciexatina","Fenbutatin oxide":"Óxido de fembutatina","Propargite":"Propargito","Tetradifon":"Tetradifona","Chlorfenapyr":"Clorfenapir","Sulfluramid":"Sulfluramida",
+"Bensultap":"Bensultape","Cartap hydrochloride":"Cloridrato de cartape","Thiocyclam":"Tiociclam","Thiosultap-sodium":"Tiosultape-sódico",
+"Bistrifluron":"Bistriflurom","Chlorfluazuron":"Clorfluazurom","Diflubenzuron":"Diflubenzurom","Flucycloxuron":"Flucicloxurom","Flufenoxuron":"Flufenoxurom","Hexaflumuron":"Hexaflumurom","Lufenuron":"Lufenurom","Novaluron":"Novalurom","Noviflumuron":"Noviflumurom","Teflubenzuron":"Teflubenzurom","Triflumuron":"Triflumurom",
+"Buprofezin":"Buprofezina","Cyromazine":"Ciromazina","Chromafenozide":"Cromafenozida","Halofenozide":"Halofenozida","Methoxyfenozide":"Metoxifenozida","Tebufenozide":"Tebufenozida",
+"Hydramethylnon":"Hidrametilnona","Acequinocyl":"Acequinocil","Fluacrypyrim":"Fluacripirim","Bifenazate":"Bifenazato",
+"Fenazaquin":"Fenazaquim","Fenpyroximate":"Fenpiroximato","Pyrimidifen":"Pirimidifem","Pyridaben":"Piridabem","Tebufenpyrad":"Tebufenpirade","Tolfenpyrad":"Tolfenpirade","Rotenone":"Rotenona",
+"Indoxacarb":"Indoxacarbe","Metaflumizone":"Metaflumizona",
+"Spidoxamat":"Espidoxamate","Spirodiclofen":"Espirodiclofeno","Spiromesifen":"Espiromesifeno","Spiropidion":"Espiropidiona","Spirotetramat":"Espirotetramate",
+"Aluminium phosphide":"Fosfeto de alumínio","Calcium phosphide":"Fosfeto de cálcio","Phosphine":"Fosfina","Zinc phosphide":"Fosfeto de zinco","Calcium cyanide":"Cianeto de cálcio","Potassium cyanide":"Cianeto de potássio","Sodium cyanide":"Cianeto de sódio",
+"Cyenopyrafen":"Cienopirafem","Cyflumetofen":"Ciflumetofem","Pyflubumide":"Piflubumida",
+"Chlorantraniliprole":"Clorantraniliprole","Cyantraniliprole":"Ciantraniliprole","Cyclaniliprole":"Ciclaniliprole","Flubendiamide":"Flubendiamida","Tetraniliprole":"Tetraniliprole",
+"Flonicamid":"Flonicamida","Broflanilide":"Broflanilida","Fluxametamide":"Fluxametamida","Isocycloseram":"Isocicloseram",
+"Cydia pomonella GV":"Granulovírus de Cydia pomonella","Thaumatotibia leucotreta GV":"Granulovírus de Thaumatotibia leucotreta","Anticarsia gemmatalis MNPV":"Nucleopoliedrovírus múltiplo de Anticarsia gemmatalis","Helicoverpa armigera NPV":"Nucleopoliedrovírus de Helicoverpa armigera",
+"GS-omega/kappa HXTX-Hv1a peptide":"Peptídeo GS-ômega/kappa HXTX-Hv1a","Acynonapyr":"Acinonapir","Flometoquin":"Flometoquim","Dimpropyridaz":"Dimpropiridaz","Oxazosulfyl":"Oxazosulfil",
+"Azadirachtin":"Azadiractina","Benzoximate":"Benzoximato","Bromopropylate":"Bromopropilato","Chinomethionat":"Quinometionato","Dicofol":"Dicofol","Lime sulfur":"Calda sulfocálcica","Mancozeb":"Mancozebe","Pyridalyl":"Piridalil",
+"óleo de Neen":"Óleo de nim","monoestéres de ácidos graxos com glicerol ou propanediol":"Monoésteres de ácidos graxos com glicerol ou propanodiol","Isolados de Beauveria bassiana":"Isolados de Beauveria bassiana","Isolado F52 de Metarhizium brunneum":"Isolado F52 de Metarhizium brunneum","isolado 97 de Paecilomyces fumosoroseus Apopka":"Isolado 97 de Paecilomyces fumosoroseus Apopka","Terra diatomácea":"Terra diatomácea","óleo mineral":"Óleo mineral","Nicotina":"Nicotina"};
+const SUBPT={"Fenilpirazois (fiproles)":"Fenilpirazóis (fiproles)","Sulfoxaminas":"Sulfoximinas","Butenolides":"Butenolídeos","Mesoionicos":"Mesoiônicos","Pyridylidenes":"Piridilidenos","Spinosinas":"Espinosinas","Fenoxicarb":"Fenoxicarbe","Pyriproxyfen":"Piriproxifem","Pyropenes":"Piropenos","Clofentezine, Diflovidazin, Hexythiazox":"Clofentezina, diflovidazina, hexitiazox","Etoxazole":"Etoxazol","Diafenthiuron":"Diafentiurom","Propargite":"Propargito","Tetradifon":"Tetradifona","Chlorfenapyr":"Clorfenapir","Buprofezin":"Buprofezina","Cyromazine":"Ciromazina","Fluacrypyrim":"Fluacripirim","Flonicamide":"Flonicamida","Metadiamidas, Isoxazolines":"Metadiamidas, isoxazolinas","Granuloviruses (GVs)":"Granulovírus (GVs)","Nucleopolyhedroviruses (NPVs)":"Nucleopoliedrovírus (NPVs)","GS-omega/kappa HXTX-Hv1a peptide":"Peptídeo GS-ômega/kappa HXTX-Hv1a","Acynonapyr":"Acinonapir","Flometoquin":"Flometoquim","Pyridazine pyrazolecarboxamides":"Piridazina pirazolcarboxamidas","Oxazosulfyl":"Oxazosulfil","Azadirachtin":"Azadiractina","Benzoximate":"Benzoximato","Bifenazate":"Bifenazato","Bromopropylate":"Bromopropilato","Chinomethionat":"Quinometionato","Mancozeb":"Mancozebe","Pyridalyl":"Piridalil","Ledprona":"Ledprona","Amitraz":"Amitraz","Bacillus sphaericus":"Bacillus sphaericus","Fenilpirazois":"Fenilpirazóis"};
+G.forEach(g=>g.subs.forEach(s=>{ s[1]=SUBPT[s[1]]||s[1]; s[2]=s[2].map(x=>({pt:PT[x]||x, en:x})); }));
+const NORMAL={na:"normal",ach:"normal",cl:"normal",musculo:"normal",mito:"normal",intestino:"normal",muda:"normal",cordo:"normal"};
+const ALVO={na:"Canal de sódio do axônio",ach:"Sinapse (acetilcolina)",cl:"Canal de cloro do neurônio",musculo:"Músculo (receptor de rianodina)",mito:"Mitocôndria (cadeia respiratória)",intestino:"Células do intestino médio",muda:"Muda e metamorfose",cordo:"Órgãos sensoriais e neurônios",outros:"Vários alvos ou alvo específico"};
+
+/* ---------- monta a tabela ---------- */
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const italic=s=>/^(Bacillus|Burkholderia|Wolbachia|Chenopodium)/.test(s);
+const cols=document.getElementById("cols");
+for(let c=0;c<4;c++){
+  let h=`<table><thead><tr><th>Grupo Principal ou Sítio de Ação Primário</th><th>Sub-Grupo Químico ou Exemplo de Ingrediente Ativo</th><th>Ingredientes Ativos</th></tr></thead>`;
+  G.filter(g=>g.col===c).forEach((g,gi)=>{
+    const C=CATS[g.cat]; const gix=G.indexOf(g);
+    h+=`<tbody class="cat-${g.cat}" data-cat="${g.cat}" style="--c:var(${C.c});--t:var(${C.t})">`;
+    g.subs.forEach((s,si)=>{
+      h+=`<tr class="cat-${g.cat}">`;
+      if(si===0) h+=`<th scope="rowgroup" rowspan="${g.subs.length}"><button type="button" class="cell" data-g="${gix}"><b>${esc(g.n)}</b>${esc(g.name)}</button></th>`;
+      h+=`<td class="sub"><button type="button" class="cell" data-g="${gix}" data-s="${si}">${s[0]?`<span class="code">${esc(s[0])}</span>`:""}${esc(s[1])}</button></td>`;
+      h+=`<td><div class="ias">${s[2].map(ia=>`<button type="button" class="ia${italic(ia.en)?" it":""}" data-g="${gix}" data-s="${si}" data-ia="${esc(ia.pt)}" data-en="${esc(ia.en)}">${esc(ia.pt)}</button>`).join("")}</div></td>`;
+      h+=`</tr>`;
+    });
+    h+=`</tbody>`;
+  });
+  h+=`</table>`;
+  if(c===3) h+=`<div class="info"><strong>Como usar no manejo da resistência</strong>Mesmo número = mesmo sítio de ação. Para rotacionar, troque o número do grupo, e não só a marca comercial. Num produto com dois ingredientes, confira o grupo de cada um.</div>`;
+  const div=document.createElement("div"); div.innerHTML=h; cols.appendChild(div);
+}
+cols.addEventListener("click",e=>{const b=e.target.closest("[data-g]"); if(!b) return;
+  openSheet(+b.dataset.g, b.dataset.s!==undefined?+b.dataset.s:null, b.dataset.ia||null, b);});
+
+/* ---------- legenda / filtro ---------- */
+const lg=document.getElementById("legend"); let filt=null;
+Object.entries(CATS).forEach(([k,v])=>{const b=document.createElement("button"); b.type="button"; b.className="lg"; b.style.setProperty("--c",`var(${v.c})`); b.setAttribute("aria-pressed","false");
+  b.innerHTML=`<span class="bar"></span><span class="lb">${v.l}</span>`;
+  b.addEventListener("click",()=>{filt = filt===k?null:k; [...lg.children].forEach(x=>x.setAttribute("aria-pressed",x===b&&filt?"true":"false"));
+    document.querySelectorAll("#cols tbody").forEach(tb=>tb.querySelectorAll("tr").forEach(tr=>tr.classList.toggle("dim", !!filt && tb.dataset.cat!==filt)));});
+  lg.appendChild(b);});
+
+/* ---------- ficha ---------- */
+const sheet=document.getElementById("sheet"), bd=document.getElementById("bd"); let last=null, cur=null;
+function openSheet(gi,si,ia,from){
+  const g=G[gi]; const C=CATS[g.cat]; if(from) last=from; cur={gi,si,ia};
+  sheet.style.setProperty("--c",`var(${C.c})`); sheet.classList.toggle("prot",g.cat==="prot");
+  const subsHtml=g.subs.map((s,i)=>`<div class="subitem ${i===si?"on":""}"><b>${s[0]?esc(s[0])+" · ":""}${esc(s[1]||"Ingredientes")}</b>${s[3]?`<div style="font-size:14px;color:var(--muted)">${esc(s[3])}</div>`:""}<div style="margin-top:5px">${s[2].length?s[2].map(x=>`<span class="pill ${x.pt===ia?"on":""}"${x.en!==x.pt?` title="Na tabela original: ${esc(x.en)}"`:""}>${esc(x.pt)}</span>`).join(""):'<span style="color:var(--muted);font-size:13.5px">Sem ingrediente listado na tabela.</span>'}</div></div>`).join("");
+  const clicked = ia?`Você clicou em <strong>${esc(ia)}</strong>${g.subs[si]&&g.subs[si][1]?`, do subgrupo ${esc((g.subs[si][0]?g.subs[si][0]+" · ":"")+g.subs[si][1])}`:""}.`: si!==null&&g.subs[si][1]?`Você clicou no subgrupo <strong>${esc((g.subs[si][0]?g.subs[si][0]+" · ":"")+g.subs[si][1])}</strong>.`:"";
+  const hasNormal = !!NORMAL[g.il];
+  sheet.innerHTML=`<div class="sh-head"><div class="num">${esc(g.n)}</div><div><h2 id="shTitle">${esc(g.name)}</h2><div class="cat">${esc(C.l)} · alvo: ${esc(ALVO[g.il])}</div></div>
+    <div class="sh-actions"><button type="button" class="btn" id="prev" aria-label="Grupo anterior">‹</button><button type="button" class="btn" id="next" aria-label="Próximo grupo">›</button><button type="button" class="btn" id="x">Fechar</button></div></div>
+   <div class="sh-body"><div>
+     ${clicked?`<p style="background:var(--surface-2);border-radius:10px;padding:8px 10px">${clicked}</p>`:""}
+     <h3>Como funciona</h3><p>${esc(g.txt)}</p>
+     <h3>O que acontece com o inseto</h3><p>${esc(g.sint)}</p>
+     ${g.tip?`<div class="tip"><strong>Para o manejo:</strong> ${esc(g.tip)}</div>`:""}
+     <h3>Subgrupos e ingredientes ativos</h3><div class="subs">${subsHtml}</div>
+   </div><div>
+     <h3>Animação</h3>
+     ${hasNormal?`<div class="toggle"><button type="button" class="normal" data-m="${NORMAL[g.il]}" aria-pressed="false">Sem inseticida</button><button type="button" data-m="${g.m}" aria-pressed="true">Com o grupo ${esc(g.n)}</button></div>`:""}
+     <div class="stage" id="stage"></div>
+     <p style="font-size:13.5px;color:var(--muted);margin-top:8px">Esquema simplificado para estudo.</p>
+   </div></div>`;
+  mount(document.getElementById("stage"),g.il,g.m);
+  sheet.querySelectorAll(".toggle button").forEach(b=>b.addEventListener("click",()=>{sheet.querySelectorAll(".toggle button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false")); mount(document.getElementById("stage"),g.il,b.dataset.m);}));
+  document.getElementById("x").addEventListener("click",closeSheet);
+  document.getElementById("prev").addEventListener("click",()=>openSheet((gi-1+G.length)%G.length,null,null));
+  document.getElementById("next").addEventListener("click",()=>openSheet((gi+1)%G.length,null,null));
+  sheet.classList.add("open"); bd.classList.add("show"); sheet.scrollTop=0;
+  document.getElementById("x").focus();
+}
+function closeSheet(){sheet.classList.remove("open"); bd.classList.remove("show"); mudaTimers.forEach(clearTimeout); if(last) last.focus();}
+bd.addEventListener("click",closeSheet);
+document.addEventListener("keydown",e=>{ if(!sheet.classList.contains("open")) return;
+  if(e.key==="Escape") closeSheet();
+  if(e.key==="ArrowRight") document.getElementById("next").click();
+  if(e.key==="ArrowLeft") document.getElementById("prev").click(); });
+
+/* ---------- busca ---------- */
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const q=document.getElementById("q"), qmsg=document.getElementById("qmsg");
+q.addEventListener("input",()=>{const v=norm(q.value.trim()); let n=0, groups=new Set();
+  document.querySelectorAll("#cols .ia").forEach(b=>{const hit=!!v && norm(b.dataset.ia+" "+b.dataset.en).includes(v); b.classList.toggle("hit",hit); if(hit){n++; groups.add(G[+b.dataset.g].n);} });
+  qmsg.textContent=!v?"":n?`${n} ingrediente${n>1?"s":""} no grupo ${[...groups].join(", ")}. Enter abre o primeiro.`:"Nenhum ingrediente com esse nome na tabela.";});
+q.addEventListener("keydown",e=>{if(e.key==="Enter"){const f=document.querySelector("#cols .ia.hit"); if(f){f.scrollIntoView({block:"center"}); f.click();}}});
+
+/* ---------- pausar ---------- */
+const mb=document.getElementById("motion");
+mb.addEventListener("click",()=>{reduce=!reduce; document.body.classList.toggle("still",reduce); mb.setAttribute("aria-pressed",reduce); mb.textContent=reduce?"Retomar animações":"Pausar animações";
+  document.querySelectorAll("svg").forEach(s=>{if(s.pauseAnimations){reduce?s.pauseAnimations():s.unpauseAnimations();}});
+  if(cur&&sheet.classList.contains("open")){const p=sheet.querySelector(".toggle button[aria-pressed='true']"); mount(document.getElementById("stage"),G[cur.gi].il,p?p.dataset.m:G[cur.gi].m);} });
+})();
+</script>
+</body>
+</html>
